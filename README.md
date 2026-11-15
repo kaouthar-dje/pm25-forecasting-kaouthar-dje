@@ -42,34 +42,43 @@ The main variables include:
 ## Project Structure
 
 
-project/
-│
+## Project Structure
+
+```
+pm25-forecasting-kaouthar-dje/
 ├── data/
 │   ├── raw/
+│   │   ├── pm25.csv
+│   │   ├── combined_gee_pm25.csv
+│   │   └── gee_features_daily.csv
 │   └── processed/
-│
+│       └── data_cleaned.csv
 ├── notebooks/
 │   ├── 01_eda.ipynb
-│   ├── 02_timeseries.ipynb
-│   
-│
+│   └── 02_timeseries.ipynb
 ├── src/
 │   ├── config.py
 │   ├── preprocessing.py
 │   ├── features.py
-│   ├── splits.py
-
-│
+│   └── splits.py
 ├── scripts/
-│   ├── run_eda.py
-
-│
+│   └── run_eda.py
+├── folds/
+│   ├── folds_temporal.json
+│   ├── folds_spatial.json
+│   └── folds_standard.json
 ├── results/
-│
+│   ├── Exploratory_Data.csv
+│   └── Exploratory_temporal.csv
 ├── figures/
+│   ├── fig01_histograms.png
+│   ├── fig02_boxplots.png
+│   └── ...
 ├── reports/
+│   └── technical_report.pdf
 ├── presentation/
-│
+│   └── EDA_slides_ver0.pdf
 ├── .gitignore
 ├── requirements.txt
 └── README.md
+```
