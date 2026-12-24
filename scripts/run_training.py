@@ -1,6 +1,5 @@
 # =====================================================================================
-# this is for part 2 (model training, validation, test and evaluation - deadline 12 dec 2026)
-# new file: it does not exist in part 1.
+# this is for part 2
 # =====================================================================================
 # part 2 (milestone 12 dec): model training, validation, test and evaluation - G13 prophet
 # run from the project root:  python scripts/run_training.py          (full run, ~40 configurations)
