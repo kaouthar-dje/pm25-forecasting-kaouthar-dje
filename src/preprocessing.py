@@ -1,3 +1,6 @@
+#%% preprocessing + EDA ( 3.1, 5.1, 5.2, 5.3.1, 5.3.4)
+# output: data_cleaned.csv, Exploratory_Data.csv, Exploratory_temporal.csv,
+#  figures/. folds: splits.py
 import os
 import json
 import warnings
@@ -10,15 +13,10 @@ from statsmodels.tsa.stattools import adfuller, kpss, pacf
 from statsmodels.tools.sm_exceptions import InterpolationWarning
 from statsmodels.stats.diagnostic import acorr_ljungbox
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from sklearn.feature_selection import SelectKBest, f_regression
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 from sklearn.ensemble import IsolationForest
 from sklearn.neighbors import LocalOutlierFactor
-from sklearn.impute import SimpleImputer, MissingIndicator
-from sklearn.pipeline import Pipeline
-from sklearn.compose import ColumnTransformer
 
 try:
     import ruptures as rpt
@@ -44,7 +42,7 @@ def save_fig(name, fig=None):
     plt.close(fig)
 
 
-# PART 3.1 - mandatory dataset audit
+# part 3.1 - mandatory dataset audit
 gee = pd.read_csv(GEE_PM25_PATH)
 
 print("\n SOURCE")
@@ -59,7 +57,7 @@ if os.path.exists(GEE_FEATURES_PATH):
     n_gee_cols = pd.read_csv(GEE_FEATURES_PATH, nrows=0).shape[1]
     print("GEE features :", (n_gee_rows, n_gee_cols))
 else:
-    print("GEE features : file not found, skipped")
+    print("GEE features :")
 print("Raw PM2.5 :", pd.read_csv(PM25_PATH).shape)
 print("\n COLUMN NAMES :", gee.columns.tolist())
 print("\n DATA TYPES :\n", gee.dtypes)
@@ -171,7 +169,7 @@ print("GEE id is the station key (sensor_name is not unique per cell)")
 
 
 
-#  independent raw GEE matching (≤0.25° rule) - this is what 5.3.4 requires 
+#  independent raw GEE matching (≤0.25° rule)
 if os.path.exists(GEE_FEATURES_PATH) and os.path.exists(PM25_PATH):
     gee_features = pd.read_csv(GEE_FEATURES_PATH, usecols=["date", "id", "lat", "lon"])  # needed columns only
     gee_features["date"] = pd.to_datetime(gee_features["date"], errors="coerce")
@@ -199,7 +197,7 @@ if os.path.exists(GEE_FEATURES_PATH) and os.path.exists(PM25_PATH):
         dlat = (gee_stations["gee_lat"] - stn["pm_lat"]).abs()
         dlon = (gee_stations["gee_lon"] - stn["pm_lon"]).abs()
         eligible_cells = gee_stations[(dlat <= 0.25) & (dlon <= 0.25)].copy()   
-        if eligible_cells.empty:   #
+        if eligible_cells.empty:   
             mapping.append({"station_key": stn["station_key"],
                             "sensor_name": stn["sensor_name"],
                             "matched_id": np.nan, "match_status": "no match within 0.25 deg"})
@@ -226,7 +224,7 @@ if os.path.exists(GEE_FEATURES_PATH) and os.path.exists(PM25_PATH):
 
 
 
-    # Verify combined file agrees with independent match
+    # verify combined file agrees with independent match
     gee_with_key = gee.assign(station_key=(gee["sensor_name"].astype(str) + "|" +   #  (a copy, so station_key does not leak into clean)
                              gee["latitude"].round(4).astype(str) + "|" +
                              gee["longitude"].round(4).astype(str)))
@@ -291,7 +289,7 @@ print("(column-name / provenance check only, not proof of source-level independe
 
 
 
-# PART 5.1 - cleaning before EDA and splitting (invalid PM2.5, bad dates, exact duplicates)
+# part 5.1 - cleaning before EDA and splitting (invalid PM2.5, bad dates, exact duplicates)
 n_raw = len(gee)
 mask_missing = gee["pm25"].isna()
 mask_low     = gee["pm25"] <= PM25_INVALID_LOW
@@ -328,11 +326,12 @@ clean["year"]      = clean["date"].dt.year
 clean["month"]     = clean["date"].dt.month
 clean["dayofweek"] = clean["date"].dt.dayofweek
 clean["season"]    = clean["month"].map(SEASON_MAP)
+clean["row_id"] = np.arange(len(clean))
 
-clean.to_csv(os.path.join(PROCESSED_DIR, "data_cleaned.csv"), index=False, encoding="utf-8")    
+clean.to_csv(CLEAN_PATH, index=False, encoding="utf-8")
 print("\n Saved data_cleaned.csv  (%d rows, %d cols) -> %s" % (clean.shape[0], clean.shape[1], PROCESSED_DIR))    
 
-# PART 5.1 - data exploration and preparation
+# part 5.1 - data exploration and preparation
 summary = pd.DataFrame(index=EDA_VARS)
 summary["adf_p"] = np.nan
 summary["n_total"]   = len(clean)
@@ -463,7 +462,38 @@ for v in EDA_VARS:
     summary.loc[v, "n_out_z"] = n_z
     summary.loc[v, "pct_out_z"] = 100 * n_z / len(values) if len(values) else np.nan
 
-print(summary[["n_out_iqr", "pct_out_iqr", "n_out_z", "pct_out_z"]].round(2))
+OUTLIER_BUDGET = 0.01
+agreement = {}
+for v in EDA_VARS:
+    if v in SPATIAL_VARS:
+        continue
+    col = clean[v].dropna()
+    if len(col) < 50:
+        continue
+    values = col.to_numpy().reshape(-1, 1)
+    flag_if = IsolationForest(contamination=OUTLIER_BUDGET, random_state=SEED).fit_predict(values) == -1
+    flag_lof = LocalOutlierFactor(n_neighbors=20, contamination=OUTLIER_BUDGET).fit_predict(values) == -1
+    lo = summary.loc[v, "q1"] - 1.5 * summary.loc[v, "iqr"]
+    hi = summary.loc[v, "q3"] + 1.5 * summary.loc[v, "iqr"]
+    flag_iqr = ((col < lo) | (col > hi)).to_numpy()
+    summary.loc[v, "n_out_if"] = int(flag_if.sum())
+    summary.loc[v, "pct_out_if"] = 100 * flag_if.mean()
+    summary.loc[v, "n_out_lof"] = int(flag_lof.sum())
+    summary.loc[v, "pct_out_lof"] = 100 * flag_lof.mean()
+    agreement[v] = {"IF_also_IQR_%": 100 * (flag_if & flag_iqr).sum() / max(flag_if.sum(), 1),
+                    "LOF_also_IQR_%": 100 * (flag_lof & flag_iqr).sum() / max(flag_lof.sum(), 1)}
+
+print(summary[["n_out_iqr", "pct_out_iqr", "n_out_z", "pct_out_z",
+               "n_out_if", "pct_out_if", "n_out_lof", "pct_out_lof"]].round(2))
+print("\n Agreement of IF / LOF flags with IQR flags:\n", pd.DataFrame(agreement).T.round(1))
+
+# multivariate view (all predictors together) - rows flagged by IF, compared with PM2.5 level
+_mv = clean[PREDICTORS + ["wind_speed"]].copy()
+_mv = _mv.fillna(_mv.median())
+_mv_flag = IsolationForest(contamination=OUTLIER_BUDGET, random_state=SEED).fit_predict(_mv.values) == -1
+print("Multivariate Isolation Forest: %d rows flagged (%.2f%%) | median PM2.5 flagged %.2f vs others %.2f"
+      % (_mv_flag.sum(), 100 * _mv_flag.mean(),
+         clean.loc[_mv_flag, "pm25"].median(), clean.loc[~_mv_flag, "pm25"].median()))
 
 #  VIF 
 def compute_vif(frame, cols):
@@ -482,7 +512,7 @@ print("\n VIF:\n", pd.Series(vif_vals).round(2))
 
 
 
-#  correlations: single dual-heatmap figure 
+#  correlations heatmap figure 
 pearson_corr = clean[EDA_VARS].corr(method="pearson")
 spearman_corr = clean[EDA_VARS].corr(method="spearman")
 fig, ax = plt.subplots(1, 2, figsize=(14, 5.5))
@@ -506,7 +536,7 @@ print("\n |r| > 0.9 pairs:\n", high_corr_pairs[high_corr_pairs.abs() > 0.9].roun
 target_pval = {}
 for v in EDA_VARS:
     if v == TARGET: continue
-    other = pearson_corr.loc[v].drop(v).drop(TARGET, errors="ignore")
+    other = pearson_corr.loc[v].drop(v).drop(TARGET, errors="ignore").dropna()   # constant column -> NaN corr
     summary.loc[v,"max_abs_corr"] = other.abs().max() if len(other) else np.nan
     summary.loc[v,"corr_partner"] = other.abs().idxmax() if len(other) else np.nan
     sub = clean[[v, TARGET]].dropna()
@@ -642,7 +672,7 @@ station_stats = clean.groupby("sensor_name")["pm25"].agg(["count", "mean", "medi
 print("\n PM2.5 by season:\n", season_stats.round(2))   
 print("\n PM2.5 by station (top 15 by mean):\n", station_stats.sort_values("mean", ascending=False).head(15).round(2))   
 
-# extreme but plausible PM2.5 (5.3.3): inspect the 20 highest rows and the days around the maximum (descriptive only, nothing is fitted)
+# extreme but plausible PM2.5: inspect the 20 highest rows and the days around the maximum
 extreme_observations = (clean.sort_values("pm25", ascending=False)
                         [["date", "sensor_name", "latitude", "longitude", "pm25"] + PREDICTORS].head(20))   
 print("\n 20 highest valid PM2.5 observations:\n", extreme_observations.to_string(index=False))   
@@ -654,7 +684,7 @@ print("\n Observations +-3 days around the highest PM2.5 (%s):\n" % highest_row[
 
 
 
-# PART 5.2 - time-series exploration
+# part 5.2 - time-series exploration
 daily_parts = []
 for sid, d in clean.groupby("id"):
     d = d.drop_duplicates("date").set_index("date").sort_index()
@@ -693,7 +723,7 @@ def longest_contiguous_run(dates):
     i = int(np.argmax(lengths))
     return (pd.Timestamp(d[breaks[i]]), pd.Timestamp(d[breaks[i+1]-1]), int(lengths[i]))
 
-#  autocorrelation that needs at least min_pairs pairs of observed days (avoids the -1.0 / unstable values)
+#  autocorrelation that needs at least min_pairs pairs of observed days
 def acorr(s, k, min_pairs=30):
     a, b = s, s.shift(k); m = a.notna() & b.notna()
     return a[m].corr(b[m]) if m.sum() >= min_pairs else np.nan
@@ -701,24 +731,93 @@ def acorr(s, k, min_pairs=30):
 
 
 
-#  ADF per eligible station on longest contiguous run 
-adf_rows = []
-for sid in retained_stations:
-    sub = station_daily_regular.loc[(station_daily_regular["id"] == sid) & station_daily_regular["pm25"].notna(), ["date","pm25"]]
-    start, end, n_run = longest_contiguous_run(sub["date"])
-    if n_run < 30: continue
-    s = (sub[(sub["date"] >= start) & (sub["date"] <= end)]
-            .set_index("date")["pm25"].sort_index())
+# stationarity tests: adf + kpss 
+# adf p < 0.05 suggests stationary, kpss p < 0.05 suggests not.
+# both need data without gaps, so we test the longest run (30+) of:
+# daily values, and weekly means (weeks with 3+ days).
+# weekly covers more stations, but only shows slow changes, not daily noise.
+def stationarity_tests(x):
+    x = np.asarray(x, float)
+    out = {"n": len(x), "adf_p": np.nan, "kpss_p": np.nan, "kpss_p_note": ""}
     try:
-        stat, p, *_ = adfuller(s, autolag="AIC", result_object=False)
-        adf_rows.append({"id": sid, "n_run": n_run, "adf_p": p,
-                         "stationary_5pct": bool(p < 0.05)})
+        try:   # statsmodels >= 0.14.5 wants result_object=false to keep the tuple
+            res = adfuller(x, maxlag=min(7, len(x) // 4), autolag="AIC", result_object=False)
+        except TypeError:   # if older statsmodels, the argument does not exist
+            res = adfuller(x, maxlag=min(7, len(x) // 4), autolag="AIC")
+        out["adf_p"] = float(res[1])
     except Exception:
         pass
-station_adf = pd.DataFrame(adf_rows)
-if len(station_adf):
-    print("\n ADF stationary (5%):", station_adf["stationary_5pct"].value_counts().to_dict(),
-          "| median p:", round(station_adf["adf_p"].median(), 4))
+    try:
+        with warnings.catch_warnings(record=True) as w_:
+            warnings.simplefilter("always", InterpolationWarning)
+            out["kpss_p"] = float(kpss(x, regression="c", nlags="auto")[1])
+        msg = str(w_[0].message) if w_ else ""
+        # statsmodels only tabulates KPSS p-values between 0.01 and 0.10
+        out["kpss_p_note"] = ("actual p < 0.01" if "smaller" in msg else
+                              "actual p > 0.10" if "greater" in msg else "within [0.01, 0.10]")
+    except Exception:
+        pass
+    a, k = out["adf_p"], out["kpss_p"]
+    out["verdict"] = ("stationary" if a < 0.05 and k >= 0.05 else
+                      "non-stationary" if a >= 0.05 and k < 0.05 else
+                      "trend/difference-stationary (both reject)" if a < 0.05 and k < 0.05 else
+                      "inconclusive (neither rejects)" if a >= 0.05 and k >= 0.05 else "n/a")
+    return out
+
+
+def longest_valid_run(series):
+    """longest block of consecutive non-NaN values of a regular series."""
+    ok = series.notna()
+    if not ok.any():
+        return series.iloc[0:0]
+    run_id = (ok != ok.shift()).cumsum()
+    best = ok.groupby(run_id).sum().idxmax()
+    return series[run_id == best]
+
+
+stat_rows = []
+for sid in retained_stations:
+    s_day = station_daily_regular.loc[station_daily_regular["id"] == sid].set_index("date")["pm25"].sort_index()
+    seg = longest_valid_run(s_day)
+    if len(seg) >= 30:
+        stat_rows.append({"id": sid, "view": "daily", "start": seg.index[0], "end": seg.index[-1], **stationarity_tests(seg.values)})
+    wk = s_day.resample("W").agg(["mean", "count"])
+    wk_mean = wk["mean"].where(wk["count"] >= 3)
+    seg_w = longest_valid_run(wk_mean)
+    if len(seg_w) >= 30:
+        stat_rows.append({"id": sid, "view": "weekly", "start": seg_w.index[0], "end": seg_w.index[-1], **stationarity_tests(seg_w.values)})
+stationarity = pd.DataFrame(stat_rows)
+# results printed below and stored per station in Exploratory_temporal.csv: adf_p, kpss_p
+station_adf = stationarity[stationarity["view"] == "daily"].rename(columns={"n": "n_run"}) if len(stationarity) else pd.DataFrame()
+if len(stationarity):
+    print("\n STATIONARITY (ADF + KPSS) - stations tested and verdicts:")
+    print(stationarity.groupby(["view", "verdict"]).size().to_string())
+    print("Median p-values:\n", stationarity.groupby("view")[["n", "adf_p", "kpss_p"]].median().round(3))
+
+    # figure: (left) ADF p vs KPSS p per station and view, (right) the longest weekly series
+    fig, ax = plt.subplots(1, 2, figsize=(14, 5))
+    for view, mk in (("daily", "o"), ("weekly", "^")):
+        sv = stationarity[stationarity["view"] == view]
+        ax[0].scatter(sv["adf_p"], sv["kpss_p"], marker=mk, s=45, alpha=0.75, label=f"{view} (n={len(sv)} stations)")
+    ax[0].axvline(0.05, color="red", ls="--", lw=1); ax[0].axhline(0.05, color="red", ls="--", lw=1)
+    ax[0].set_xlabel("ADF p-value  (< 0.05: stationary)"); ax[0].set_ylabel("KPSS p-value  (< 0.05: non-stationary)")
+    ax[0].set_xlim(-0.02, 1.02); ax[0].set_ylim(0, 0.105)
+    ax[0].text(0.01, 0.103, "stationary", fontsize=8, va="top"); ax[0].text(0.55, 0.103, "inconclusive", fontsize=8, va="top")
+    ax[0].text(0.01, 0.003, "both reject", fontsize=8); ax[0].text(0.55, 0.003, "non-stationary", fontsize=8)
+    ax[0].set_title("ADF vs KPSS per station (KPSS p capped to [0.01, 0.10])"); ax[0].legend(fontsize=8, loc="center right")
+    wk_st = stationarity[stationarity["view"] == "weekly"]
+    if len(wk_st):
+        best = wk_st.loc[wk_st["n"].idxmax()]
+        s_day = station_daily_regular.loc[station_daily_regular["id"] == best["id"]].set_index("date")["pm25"].sort_index()
+        w = s_day.resample("W").agg(["mean", "count"]); w = w["mean"].where(w["count"] >= 3)
+        w = w[(w.index >= best["start"]) & (w.index <= best["end"])]
+        ax[1].plot(w.index, w.values, lw=0.8, label="weekly mean PM2.5")
+        ax[1].plot(w.index, w.rolling(12, min_periods=6).mean(), lw=2, label="12-week rolling mean")
+        ax[1].plot(w.index, w.rolling(12, min_periods=6).std(), lw=1.5, label="12-week rolling std")
+        ax[1].set_title("Station %s, %d weeks - ADF p = %.3f, KPSS p = %.3f" % (best["id"], best["n"], best["adf_p"], best["kpss_p"]))
+        ax[1].set_ylabel("PM2.5 (µg/m³)"); ax[1].legend(fontsize=8)
+    plt.tight_layout()
+    save_fig("adf_kpss_stationarity", fig)
 
 
 
@@ -727,7 +826,7 @@ if len(station_adf):
 ac_sig_rows = []
 acf_station = None
 if len(retained_stations):
-    acf_station = (station_adf.loc[station_adf["n_run"].idxmax(), "id"]
+    acf_station = (station_adf.loc[station_adf["n_run"].idxmax(), "id"]     # longest gap-free daily series
                    if len(station_adf) else station_coverage.loc[retained_stations,"n_obs"].idxmax())
     sub = station_daily_regular.loc[(station_daily_regular["id"]==acf_station) & station_daily_regular["pm25"].notna(), ["date","pm25"]]
     start, end, n_run = longest_contiguous_run(sub["date"])
@@ -764,7 +863,7 @@ if len(station_acf):
 
 
 #  target drift by month 
-#  keep only the retained stations BEFORE drift / seasonality so they describe the stations that are modelled
+#  keep only the retained stations before drift / seasonality so they describe the stations that are modelled
 station_daily_regular = station_daily_regular[station_daily_regular["id"].isin(retained_stations)].copy()  
 station_daily_regular["ym"] = (
      station_daily_regular["date"].dt.to_period("M").astype(str)
@@ -833,7 +932,7 @@ ax[1].set_title("Median PM2.5 by month")
 plt.tight_layout()
 save_fig("seasonality_overview", fig)
 
-#  daily / monthly variation of the key variables (average across stations)
+#  daily / monthly variation of the key variables (the average across stations)
 daily_patterns = station_daily_regular.groupby("date")[KEY_VARS].mean().reset_index()  
 
 fig, axes = plt.subplots(4, 2, figsize=(16, 14))  
@@ -887,6 +986,8 @@ for ax, var in zip(axes.flatten(), daily_var):
     ax.set_title(f"Seasonal {var} variation")
     ax.set_xlabel("Season")
     ax.set_ylabel(var)
+for ax in axes.flatten()[len(daily_var):]:   
+    ax.set_visible(False)
 plt.tight_layout()
 save_fig("seasonal_patterns", fig)
 
@@ -924,12 +1025,19 @@ if len(lead_lag):
 
 
 
-#  DECISION GATE 
+#  decision gate 
 gate_sorted   = clean.sort_values(["id","date"])
 gate_step    = gate_sorted.groupby("id")["date"].diff().dt.days
 share_daily = float((gate_step.groupby(gate_sorted["id"]).median() <= 1).mean())
-acf1_med  = float(station_acf.loc[station_acf["lag"]==1, "autocorr"].median()) if len(station_acf) else 0
-acf7_med  = float(station_acf.loc[station_acf["lag"]==7, "autocorr"].median()) if len(station_acf) else 0
+# the gate uses development data only, so the test period cannot influence the decision
+dev_cut = pd.Timestamp(TEST_START) - pd.Timedelta(days=GAP_DAYS)
+def dev_acf(k):
+    values = []
+    for sid in retained_stations:
+        s = station_daily_regular.loc[station_daily_regular["id"] == sid].set_index("date")["pm25"].sort_index()
+        values.append(acorr(s[s.index < dev_cut], k))
+    return float(np.nanmedian(values))
+acf1_med, acf7_med = dev_acf(1), dev_acf(7)
 use_temporal_cv = bool(gate_step.median() <= 1 and share_daily >= 0.8)
 use_lags        = bool(acf1_med >= 0.3)
 use_weekly      = bool(acf7_med >= 0.3)
@@ -938,7 +1046,6 @@ print("Daily timestamps:", use_temporal_cv, "| stations daily: %.0f%%" % (100*sh
 print("ACF lag-1 median: %.3f -> lags %s" % (acf1_med, "justified" if use_lags else "not justified"))
 print("ACF lag-7 median: %.3f -> weekly seasonality %s" % (acf7_med, "supported" if use_weekly else "not supported"))
 print("Temporal CV appropriate:", use_temporal_cv)
-# print("Spatial CV appropriate: True (station IDs and coords reliable)")    
 _n_multi_id = int((clean.groupby("sensor_name")["id"].nunique() > 1).sum())    
 print("GEE ids: %d | sensor names: %d | sensor names with 2+ GEE ids: %d"
       % (clean["id"].nunique(), clean["sensor_name"].nunique(), _n_multi_id))    
@@ -951,152 +1058,163 @@ print("Forecast scenario: day-ahead (h >= 1); same-day PM2.5 never an input")
 
 
 
-#  per-variable ACF / ADF / n_lags_recommended for Exploratory_Data.csv 
+# acf, pacf and adf values for the pm25 row in Exploratory_Data.csv
+# acf_lag1 and adf_p are medians across stations.
+# pacf needs no gaps, so it uses one station with a long daily run.
+# acf_lag24 is for hourly data, so it stays empty
 n_lags_recommended_pm = np.nan
 if acf_station is not None:
-    sub = station_daily_regular.loc[(station_daily_regular["id"]==acf_station) & station_daily_regular["pm25"].notna(), ["date","pm25"]]
-    start, end, n_run = longest_contiguous_run(sub["date"])
-    s = (sub[(sub["date"] >= start) & (sub["date"] <= end)]
-            .set_index("date")["pm25"].sort_index())
-    pacf_vals = pacf(s, nlags=min(40, len(s)//2 - 1))
-    conf = 2 / np.sqrt(len(s))
+    s = longest_valid_run(station_daily_regular.loc[station_daily_regular["id"] == acf_station]
+                          .set_index("date")["pm25"].sort_index())
+    pacf_vals = pacf(s.values, nlags=min(40, len(s)//2 - 1))
+    conf = 1.96 / np.sqrt(len(s))
     below = np.where(np.abs(pacf_vals[1:]) < conf)[0]
-    n_lags_recommended_pm = int(below[0] + 1) if len(below) else len(pacf_vals) - 1
-    summary.loc[TARGET, "acf_lag1"]  = float(station_acf.loc[station_acf["lag"]==1, "autocorr"].median()) if len(station_acf) else np.nan    
-    summary.loc[TARGET, "acf_lag24"] = float(station_acf.loc[station_acf["lag"]==24, "autocorr"].median()) if len(station_acf) else np.nan    
-    summary.loc[TARGET, "pacf_lag1"] = summary.loc[TARGET, "acf_lag1"]   
-    try:
-        summary.loc[TARGET, "adf_p"] = adfuller(s, autolag="AIC", result_object=False)[1]
-    except Exception:
-        pass
-    if len(station_adf):  
-        summary.loc[TARGET, "adf_p"] = float(station_adf["adf_p"].median())  
+    # count the significant lags before the first non-significant one
+    n_lags_recommended_pm = int(below[0]) if len(below) else len(pacf_vals) - 1
+    summary.loc[TARGET, "acf_lag1"]  = float(station_acf.loc[station_acf["lag"]==1, "autocorr"].median()) if len(station_acf) else np.nan
+    summary.loc[TARGET, "acf_lag24"] = np.nan
+    # pacf at lag 1
+    summary.loc[TARGET, "pacf_lag1"] = float(pacf_vals[1])
+    summary.loc[TARGET, "adf_p"] = float(station_adf["adf_p"].median()) if len(station_adf) else np.nan
     summary.loc[TARGET, "n_lags_recommended"] = n_lags_recommended_pm
+    print("PACF cut-off on station %s (n=%d): %d significant lag(s)" % (acf_station, len(s), n_lags_recommended_pm))
 
 
 
 
-# PART 5.3.1 - missing values  
+# part 5.3.1 - missing values 
 categorical_vars = [c for c in clean.columns
                     if pd.api.types.is_object_dtype(clean[c].dtype)
                     or pd.api.types.is_string_dtype(clean[c].dtype)]
 print("\n Categorical variables:", categorical_vars)
-# missingness of the categorical variables (5.3.1: mode imputation or an explicit "missing" category)
-if categorical_vars:   
+if categorical_vars:
     cat_missing = pd.DataFrame({"missing_count": clean[categorical_vars].isna().sum(),
-                                "missing_percentage": clean[categorical_vars].isna().mean() * 100})   
-    print("\n Categorical missingness:\n", cat_missing.round(2))   
+                                "missing_percentage": clean[categorical_vars].isna().mean() * 100})
+    print("\n Categorical missingness:\n", cat_missing.round(2))
+print("\n Missing values per variable (retained stations):\n",
+      (clean.loc[clean["id"].isin(retained_stations), EDA_VARS].isna().mean() * 100).round(2))
 
 
 
 
-
-# PART 5.3.4 (first step) - station retention and final test split
-# both are decided BEFORE anything is fitted
+# part 5.3.4  - station retention and final test split, decided before anything is fitted
 print("\n Stations retained: %d of %d | records: %d of %d" % (
     len(retained_stations), clean["id"].nunique(), int(clean["id"].isin(retained_stations).sum()), len(clean)))
 model_data = clean[clean["id"].isin(retained_stations)].copy()
 station_daily_regular = station_daily_regular[station_daily_regular["id"].isin(retained_stations)].copy()
 
-unique_dates = np.sort(model_data["date"].unique())
-final_test_start = pd.Timestamp(unique_dates[-int(np.ceil(len(unique_dates) * FINAL_TEST_FRACTION))])
-model_dev  = model_data[model_data["date"] <  final_test_start - pd.Timedelta(days=1)].copy()   # 1-day gap
-model_test = model_data[model_data["date"] >= final_test_start].copy()
+# measurement error vs pollution episode
+# extremes are kept unless all four are true:
+#   1. pm2.5 > 100
+#   2. over 5x the station's median of the surrounding 7 days each side
+#   3. no station within 0.5° is above 50 that day
+#   4. the station isn't above 50 the day before or after
+# real episodes (dust, fire) usually last days or show up at nearby stations.
+SPIKE_MIN, SPIKE_RATIO, REGION_DEG, REGION_HIGH = 100, 5, 0.5, 50
+by_station = {sid: g.set_index("date")["pm25"] for sid, g in clean.groupby("id")}
+ext_rows = []
+for _, r in clean[clean["pm25"] > SPIKE_MIN].iterrows():
+    st = by_station[r["id"]]
+    win = st[(st.index >= r["date"] - pd.Timedelta(days=7)) & (st.index <= r["date"] + pd.Timedelta(days=7))].drop(r["date"])
+    same_day = clean[(clean["date"] == r["date"]) & (clean["id"] != r["id"])
+                     & ((clean["latitude"] - r["latitude"]).abs() <= REGION_DEG)
+                     & ((clean["longitude"] - r["longitude"]).abs() <= REGION_DEG)]
+    ratio = r["pm25"] / win.median() if len(win) else np.nan
+    regional = float(same_day["pm25"].max()) if len(same_day) else np.nan
+    isolated = len(win) > 0 and ratio > SPIKE_RATIO
+    no_region = not (regional > REGION_HIGH)
+    prev_day, next_day = st.get(r["date"] - pd.Timedelta(days=1), np.nan), st.get(r["date"] + pd.Timedelta(days=1), np.nan)
+    single_day = not (prev_day > REGION_HIGH or next_day > REGION_HIGH)
+    ext_rows.append({"row_id": r["row_id"], "date": r["date"].date(), "id": r["id"], "sensor_name": r["sensor_name"],
+                     "pm25": round(r["pm25"], 1), "n_neighbour_days": len(win),
+                     "station_median_pm7d": round(win.median(), 1) if len(win) else np.nan,
+                     "ratio": round(ratio, 1) if len(win) else np.nan, "nearby_stations": len(same_day),
+                     "nearby_max_same_day": round(regional, 1) if len(same_day) else np.nan,
+                     "day_before": round(prev_day, 1), "day_after": round(next_day, 1),
+                     "verdict": "probable measurement error" if (isolated and no_region and single_day) else "plausible episode (kept)"})
+extremes = pd.DataFrame(ext_rows).sort_values("pm25", ascending=False)
+print("\n EXTREME VALUES (> %d µg/m³): %d rows -> %s" % (SPIKE_MIN, len(extremes), extremes["verdict"].value_counts().to_dict()))
+print(extremes.to_string(index=False))
+suspect_ids = set(extremes.loc[extremes["verdict"] == "probable measurement error", "row_id"])
+# drop suspect values from the model data only
+# the day becomes a gap, so lags and rolling features don't use it.
+n_susp_ret = int(model_data["row_id"].isin(suspect_ids).sum())
+model_data = model_data[~model_data["row_id"].isin(suspect_ids)].copy()
+station_daily_regular.loc[station_daily_regular["row_id"].isin(suspect_ids), "pm25"] = np.nan
+print("Probable measurement errors removed from the retained stations: %d" % n_susp_ret)
+
+# fixed calendar boundary from config
+test_start = pd.Timestamp(TEST_START)
+model_dev  = model_data[model_data["date"] <  test_start - pd.Timedelta(days=GAP_DAYS)].copy()   # gap day(s) unused
+model_test = model_data[model_data["date"] >= test_start].copy()
 print("\n Split boundaries")
 print("Development:", model_dev["date"].min().date(), "–", model_dev["date"].max().date(),
-      "|", len(model_dev), "rows")
+      "| %d rows (%.1f %%)" % (len(model_dev), 100 * len(model_dev) / len(model_data)))
 print("Test       :", model_test["date"].min().date(), "–", model_test["date"].max().date(),
-      "|", len(model_test), "rows")
+      "| %d rows (%.1f %%) | %d stations" % (len(model_test), 100 * len(model_test) / len(model_data),
+                                             model_test["id"].nunique()))
+
+# part 5.3.4 - temporal feature engineering
+from features import build_temporal_features, ALL_FEATURES
+
+# take predictor history from the full gee daily file.
+# the combined file only has aod, sentinel-5p and weather on pm2.5 days,
+# which left many lags and rolling features empty.
+# pm2.5 history still comes from observed days only.
+# the gee file has gaps too, so rolling windows allow missing days.
+if os.path.exists(GEE_FEATURES_PATH):
+    gee_daily = pd.read_csv(GEE_FEATURES_PATH, usecols=["date", "id"] + PREDICTORS)
+    gee_daily["date"] = pd.to_datetime(gee_daily["date"], errors="coerce")
+    gee_daily = (gee_daily[gee_daily["id"].isin(retained_stations)].dropna(subset=["date"])
+                 .drop_duplicates(["id", "date"]))
+    gee_daily["wind_speed"] = np.sqrt(gee_daily["wind_u"] ** 2 + gee_daily["wind_v"] ** 2)
+
+    # consistency check: same (id, date) must give the same values in both files
+    chk = model_data[["id", "date"] + PREDICTORS].merge(gee_daily, on=["id", "date"], suffixes=("", "_gee"))
+    print("\n GEE daily file: %d station-days for %d retained ids | model rows found in it: %.1f %%"
+          % (len(gee_daily), gee_daily["id"].nunique(), 100 * len(chk) / len(model_data)))
+    agree = {v: float(np.mean(np.isclose(chk[v], chk[f"{v}_gee"], rtol=1e-4, atol=1e-9, equal_nan=True))) for v in PREDICTORS}
+    print(" Share of identical values combined vs GEE daily file:", {k: round(v, 4) for k, v in agree.items()})
+
+    # regular daily grid per station = GEE days (+ any PM2.5 day missing from the GEE file)
+    obs_cols = ["row_id", "id", "date", "sensor_name", "latitude", "longitude", TARGET, "year", "month", "dayofweek", "season"]
+    parts = []
+    for sid, gd in gee_daily.groupby("id"):
+        obs = model_data[model_data["id"] == sid]
+        days = pd.date_range(min(gd["date"].min(), obs["date"].min()), max(gd["date"].max(), obs["date"].max()), freq="D")
+        grid = pd.DataFrame({"id": sid, "date": days}).merge(gd, on=["id", "date"], how="left")
+        parts.append(grid.merge(obs[obs_cols], on=["id", "date"], how="left"))
+    feature_grid = pd.concat(parts, ignore_index=True)
+    # on observed days keep the combined-file values
+    comb = feature_grid[["id", "date"]].merge(model_data[["id", "date"] + PREDICTORS + ["wind_speed"]],
+                                              on=["id", "date"], how="left")
+    for v in PREDICTORS + ["wind_speed"]:
+        feature_grid[v] = comb[v].fillna(feature_grid[v]).to_numpy()
+else:
+    print("\n gee_features_daily.csv not found -> predictor history from the combined file only")
+    feature_grid = station_daily_regular
+
+feature_grid = build_temporal_features(feature_grid, use_lags)
+
+# save one row per observed (id, date) of the retained stations, with row_id, so folds_*.json can
+# index it directly. lags were computed on the full daily grid first, so gap days give NaN lags.
+# the PM2.5 target is never imputed: grid days without PM2.5 are dropped here.
+feature_cols = [c for c in ALL_FEATURES if c in feature_grid.columns]
+base_cols = ["row_id", "id", "sensor_name", "date", "latitude", "longitude", TARGET] + PREDICTORS + ["wind_speed",
+             "year", "month", "dayofweek", "season"]
+data_features = (feature_grid.loc[feature_grid[TARGET].notna() & feature_grid["row_id"].notna(), base_cols + feature_cols]
+                 .assign(row_id=lambda d: d["row_id"].astype(int))
+                 .sort_values("row_id").reset_index(drop=True))
+assert data_features["row_id"].is_unique
+assert len(data_features) == len(model_data), "feature table must have one row per retained cleaned row"
+data_features.to_csv(FEATURES_PATH, index=False, encoding="utf-8")
+print(" Saved data_features.csv (%d rows, %d engineered features) -> %s"
+      % (len(data_features), len(feature_cols), PROCESSED_DIR))
+print(" Share of rows with a missing value per engineered feature (gaps in the daily series):\n",
+      (data_features[feature_cols].isna().mean() * 100).round(1).sort_values(ascending=False).head(12))
 
 
-
-
-# PART 5.3.2 - scaling and feature selection (training-fold preview)
-cutoff = model_dev["date"].quantile(0.80)
-preview_cols         = [f"{v}_lag1" for v in PREDICTORS + ["wind_speed"]]
-preview_missing_cols = [f"{v}_missing_lag1" for v in SENTINEL_VARS]
-for v in PREDICTORS + ["wind_speed"]:
-    station_daily_regular[f"{v}_lag1"] = station_daily_regular.groupby("id")[v].shift(1)
-for v in SENTINEL_VARS:
-    station_daily_regular[f"{v}_missing_lag1"] = station_daily_regular[f"{v}_lag1"].isna().astype(int)
-
-preview_df = station_daily_regular.loc[station_daily_regular["pm25"].notna(),
-                     ["id","date","pm25"] + preview_cols + preview_missing_cols].copy()
-preview_dev_df = preview_df[preview_df["date"] < final_test_start - pd.Timedelta(days=1)]
-fold_train = preview_dev_df[preview_dev_df["date"] <= cutoff].copy()
-fold_valid  = preview_dev_df[preview_dev_df["date"] >  cutoff].copy()
-
-numeric_cols   = preview_cols
-candidate_cols = numeric_cols + preview_missing_cols
-train_medians  = fold_train[numeric_cols].median()
-train_imp = fold_train.copy(); test_imp = fold_valid.copy()
-train_imp[numeric_cols] = train_imp[numeric_cols].fillna(train_medians)
-test_imp [numeric_cols] = test_imp [numeric_cols].fillna(train_medians)
-
-_k = min(5, len(candidate_cols))
-_selector = SelectKBest(score_func=f_regression, k=_k)
-_selector.fit(train_imp[candidate_cols].values, train_imp["pm25"].values)
-
-
-sentinel_lag   = [f"{v}_lag1" for v in SENTINEL_VARS]
-numeric_lag = [c for c in preview_cols if c not in sentinel_lag]
-preprocessor = ColumnTransformer([
-    ("num_median",           SimpleImputer(strategy="median"), numeric_lag),
-    ("s5p_median",           SimpleImputer(strategy="median"), sentinel_lag),
-    ("s5p_missing_indicator", MissingIndicator(features="all"), sentinel_lag),
-])
-prep_pipeline = Pipeline([
-    ("preprocessing", preprocessor),
-    ("select", SelectKBest(score_func=f_regression,
-                           k=min(5, len(numeric_lag) + 2*len(sentinel_lag)))),
-])
-prep_pipeline.fit(fold_train[preview_cols], fold_train["pm25"])
-_ = prep_pipeline.transform(fold_valid[preview_cols])
-print(" Pipeline output shape on validation:", _.shape)
-_pipe_names = [n.split("__")[-1] for n in prep_pipeline.named_steps["preprocessing"].get_feature_names_out()]    
-_pipe_support = prep_pipeline.named_steps["select"].get_support(indices=True)    
-selected_features = [_pipe_names[i] for i in _pipe_support]    
-print("\n Preview feature selection from the pipeline (train-only):", selected_features)   
-print("F-scores:", {n: round(float(f), 2) for n, f in zip(_pipe_names, prep_pipeline.named_steps["select"].scores_)})   
-print("Number of selected features:", len(selected_features))    
-
-
-
-
-# PART 5.3.3 - outliers (train-only thresholds)
-Q1 = fold_train["pm25"].quantile(0.25)
-Q3 = fold_train["pm25"].quantile(0.75)
-IQR = Q3 - Q1
-lower_bound = Q1 - 1.5 * IQR
-upper_bound = Q3 + 1.5 * IQR
-
-def _baseline_scores(train_part, test_part, tag):
-    med = train_part.groupby("id")["pm25"].median()
-    pred = test_part["id"].map(med).fillna(train_part["pm25"].median()).values
-    y = test_part["pm25"].values
-    return {"variant": tag, "n_train": len(train_part), "n_test": len(test_part),
-            "RMSE": float(np.sqrt(mean_squared_error(y, pred))),
-            "MAE":  float(mean_absolute_error(y, pred)),
-            "R2":   float(r2_score(y, pred))}
-
-outlier_cmp = pd.DataFrame([
-    _baseline_scores(fold_train, fold_valid, "no_treatment"),
-    _baseline_scores(fold_train[(fold_train["pm25"] >= lower_bound) & (fold_train["pm25"] <= upper_bound)],
-                     fold_valid, "iqr_train_only"),
-])
-outlier_cmp["delta_RMSE"] = outlier_cmp["RMSE"] - outlier_cmp["RMSE"].iloc[0]
-print("\n Outlier treatment comparison (station-median baseline):\n",
-      outlier_cmp.round(3).to_string(index=False))
-
-
-
-
-# PART 5.3.4 - temporal feature engineering (gated by the decision gate)
-from features import build_temporal_features
-station_daily_regular = build_temporal_features(station_daily_regular, use_lags)
-
-
-# DELIVERABLES - Exploratory_Data.csv and Exploratory_temporal.csv
+# deliverables - Exploratory_Data.csv and Exploratory_temporal.csv
 Exploratory_Data = summary.reset_index().rename(columns={"index": "variable"})
 Exploratory_Data.insert(0, "model_group", MODEL_GROUP)
 Exploratory_Data.insert(0, "model_id", MODEL_ID)
@@ -1106,7 +1224,7 @@ Exploratory_Data["type"]   = "numeric"
 Exploratory_Data["modalities"] = np.nan # schema column (numeric vars)
 Exploratory_Data["is_leakage_suspect"] = False
 Exploratory_Data["n_duplicates_key"]   = n_dup_raw_key   # counted on the raw table
-# Schema column names: n_sentinel_low / n_sentinel_high
+# schema column names: n_sentinel_low / n_sentinel_high
 Exploratory_Data["n_sentinel_low"]  = np.where(Exploratory_Data["variable"] == TARGET, n_pm2_5_low,  np.nan)
 Exploratory_Data["n_sentinel_high"] = np.where(Exploratory_Data["variable"] == TARGET, n_pm2_5_high, np.nan)
 Exploratory_Data["n_removed_total"] = n_removed_total
@@ -1123,10 +1241,21 @@ for i, v in enumerate(Exploratory_Data["variable"]):
                  % (int(mask_missing.sum()), n_pm2_5_low, n_pm2_5_high,
                     int(mask_bad_dt.sum()), n_dup_exact))
         t.append("share >25 = %.2f%%, >50 = %.2f%%" % (above_25, above_50))
-        t.append("IQR-trim vs none (baseline): RMSE %.3f vs %.3f"
-                 % (outlier_cmp.loc[1,"RMSE"], outlier_cmp.loc[0,"RMSE"]))
+        t.append("acf_lag24 empty: daily data, no diurnal cycle")
     notes.append("; ".join(t) if t else "")
 Exploratory_Data["notes"] = notes
+# identifier / categorical rows 
+cat_rows = []
+for v, typ in (("id", "id"), ("sensor_name", "id"), ("season", "categorical")):
+    cat_rows.append({"model_id": MODEL_ID, "model_group": MODEL_GROUP, "variable": v, "family": FAMILY.get(v, "ID"),
+                     "type": typ, "unit": np.nan, "n_total": len(clean), "n_missing": int(clean[v].isna().sum()),
+                     "pct_missing": 100 * clean[v].isna().mean(), "n_unique": int(clean[v].nunique()),
+                     "modalities": int(clean[v].nunique()), "n_duplicates_key": n_dup_raw_key,
+                     "n_removed_total": n_removed_total, "is_leakage_suspect": False,
+                     "notes": ("grouping key only, never a predictor" if typ == "id" else
+                               "descriptive only; the model uses doy_sin/doy_cos instead")})
+Exploratory_Data = pd.concat([Exploratory_Data, pd.DataFrame(cat_rows)], ignore_index=True)
+
 #  column order = the schema in Allfiles_CSV.pdf
 EXPLORATORY_DATA_COLUMNS = ["model_id","model_group","variable","family","type","unit",
             "n_total","n_missing","pct_missing","n_unique","n_duplicates_key",
@@ -1149,6 +1278,7 @@ for sid, g in station_daily_regular.groupby("id"):
     s = g["pm25"]
     obs = s.notna()
     iv = g_obs["date"].diff().dt.total_seconds().dropna()
+    stat_view = "n/a"
     srow = {"model_id": MODEL_ID, "model_group": MODEL_GROUP, "variable": "pm25",
             "node_id": sid, "n_records": n_rec,
             "t_min": g_obs["date"].min(), "t_max": g_obs["date"].max(),
@@ -1163,34 +1293,24 @@ for sid, g in station_daily_regular.groupby("id"):
     if n_rec >= 30:
         srow["acf_lag1"]  = acorr(s, 1)    
         srow["acf_lag7"]  = acorr(s, 7)    
-        srow["acf_lag24"] = acorr(s, 24)   
-        run_id = (obs != obs.shift()).cumsum()
-        seg = s[run_id == obs.groupby(run_id).sum().idxmax()].values
-        if len(seg) >= 30:   
-            try:   
-                srow["pacf_lag1"] = pacf(seg, nlags=min(10, len(seg)//2 - 1))[1]
-            except Exception:   
-                pass   
-            try:   
-                srow["adf_p"]     = adfuller(seg, maxlag=min(7, len(seg)//4), autolag="AIC", result_object=False)[1]
-            except Exception:  
-                pass   
+        srow["acf_lag24"] = np.nan          # diurnal lag of hourly data in the schema; n/a for daily data
+        seg = longest_valid_run(s).values
+        if len(seg) >= 30:
             try:
-                with warnings.catch_warnings(record=True) as kpss_warnings:
-                    warnings.simplefilter("always", InterpolationWarning)
-                    kpss_result = kpss(seg, regression="c", nlags="auto")
-                srow["kpss_p"] = kpss_result[1]
-                if kpss_warnings:
-                    msg = str(kpss_warnings[0].message)
-                    if "smaller" in msg:   srow["kpss_p_note"] = "actual p < 0.01"
-                    elif "greater" in msg: srow["kpss_p_note"] = "actual p > 0.10"
-                    else:                  srow["kpss_p_note"] = "outside table"
-                else:
-                    srow["kpss_p_note"] = "within [0.01, 0.10]"
+                srow["pacf_lag1"] = pacf(seg, nlags=min(10, len(seg)//2 - 1))[1]
             except Exception:
                 pass
             if len(seg) >= 14:
                 srow["ljung_box_p"] = acorr_ljungbox(seg, lags=[7], return_df=True)["lb_pvalue"].iloc[0]
+        # ADF / KPSS: same results as the stationarity figure
+        st_ = stationarity[stationarity["id"] == sid] if len(stationarity) else pd.DataFrame()
+        if len(st_):
+            pick = st_[st_["view"] == "daily"] if (st_["view"] == "daily").any() else st_
+            pick = pick.iloc[0]
+            srow["adf_p"], srow["kpss_p"] = pick["adf_p"], pick["kpss_p"]
+            srow["kpss_p_note"] = pick["kpss_p_note"]; stat_view = pick["view"]
+        else:
+            stat_view = "not tested (no 30-long gap-free run)"
         lr = stats.linregress(g_obs["date"].map(pd.Timestamp.toordinal), g_obs["pm25"])
         srow["trend_slope_per_day"] = lr.slope
         srow["trend_pval"]          = lr.pvalue
@@ -1210,8 +1330,7 @@ for sid, g in station_daily_regular.groupby("id"):
     srow["n_days_above_50"] = int((g_obs["pm25"] > 50).sum())
     srow["pct_days_above_25"] = 100 * srow["n_days_above_25"] / max(n_rec, 1)
     srow["pct_days_above_50"] = 100 * srow["n_days_above_50"] / max(n_rec, 1)
-    # Schema value: "spatio_temporal"
-    srow["cv_strategy_recommended"] = "spatio_temporal" if use_temporal_cv else "spatial"
+    srow["cv_strategy_recommended"] = "temporal" if use_temporal_cv else "spatial"
     srow["gap_between_train_test_sec"] = 86400.0
     # n_cycles_observed = years covered
     srow["n_cycles_observed"] = int(round((g["date"].max() - g["date"].min()).days / 365.25))
@@ -1220,9 +1339,9 @@ for sid, g in station_daily_regular.groupby("id"):
                    ("O3","o3_pct_missing_by_month")]:
         mmiss = g_obs[v].isna().groupby(g_obs["date"].dt.to_period("M").astype(str)).mean() * 100
         srow[col] = json.dumps(mmiss.round(1).to_dict())
-    srow["notes"] = ("daily series; %.0f%% days missing; acf_lag24 = 24-day lag; "
-                     "diurnal_amplitude N/A (no sub-daily)"
-                     % srow["pct_missing_intervals"])
+    srow["notes"] = ("daily series; %.0f%% days missing; ADF/KPSS on %s; KPSS p %s; "
+                     "acf_lag24 and diurnal_amplitude N/A (no sub-daily data)"
+                     % (srow["pct_missing_intervals"], stat_view if n_rec >= 30 else "n/a", srow["kpss_p_note"]))
     temporal_rows.append(srow)
 
 EXPLORATORY_TEMPORAL_COLUMNS = ["model_id","model_group","variable","node_id","n_records","t_min","t_max",

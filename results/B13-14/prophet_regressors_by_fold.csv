@@ -1,0 +1,17 @@
+model_id,cv_scheme,cv_fold,regressors
+prophet_pm25,temporal,0,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,temporal,1,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,temporal,2,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;temperature_celsius_lag1
+prophet_pm25,temporal,3,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,temporal,4,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,spatial,0,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,spatial,1,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,spatial,2,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,spatial,3,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,spatial,4,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,random_diagnostic,0,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,random_diagnostic,1,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,random_diagnostic,2,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,random_diagnostic,3,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,random_diagnostic,4,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,final_test,-1,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
