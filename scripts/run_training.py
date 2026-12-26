@@ -1,10 +1,4 @@
-# =====================================================================================
-# this is for part 2
-# =====================================================================================
-# part 2 (milestone 12 dec): model training, validation, test and evaluation - G13 prophet
-# run from the project root:  python scripts/run_training.py          (full run, ~40 configurations)
-#                             python scripts/run_training.py --quick  (4 configurations, quick check)
-# needs the outputs of part 1 (python scripts/run_eda.py) and:  pip install prophet
+# runs part 2: model training, validation and test
 import os
 import sys
 import subprocess

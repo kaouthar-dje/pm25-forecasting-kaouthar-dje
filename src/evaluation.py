@@ -1,10 +1,10 @@
-#%% evaluation helpers (6.3, 6.4, 7.2)
+# helper functions for metrics and confidence intervals
 import numpy as np
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from config import SEED
 
 METRICS = ["rmse", "mae", "r2", "mape"]
-MAPE_MIN_Y = 1.0   # MAPE only on days with PM2.5 >= 1 µg/m³ because near zero values make it explode
+MAPE_MIN_Y = 1.0  # mape only on days with pm2.5 >= 1, near zero values make it explode
 
 
 def compute_metrics(y, pred):
@@ -17,7 +17,7 @@ def compute_metrics(y, pred):
 
 
 def bootstrap_ci(values, n_boot=2000, seed=SEED, alpha=0.05):
-    """95 % percentile bootstrap ci of the mean of `values` (fold scores, or per-row errors)."""
+    # 95 % percentile bootstrap ci of the mean of `values` (fold scores, or per-row errors)
     v = np.asarray(values, float)
     v = v[~np.isnan(v)]
     if len(v) < 2:
@@ -28,7 +28,7 @@ def bootstrap_ci(values, n_boot=2000, seed=SEED, alpha=0.05):
 
 
 def bootstrap_metric_ci(y, pred, metric="rmse", n_boot=2000, seed=SEED):
-    """ci of a metric on one held-out set (e.g. the final test), resampling rows."""
+    # ci of a metric on one held-out set (e.g. the final test), resampling rows
     y, pred = np.asarray(y, float), np.asarray(pred, float)
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(y), size=(n_boot, len(y)))
@@ -37,7 +37,7 @@ def bootstrap_metric_ci(y, pred, metric="rmse", n_boot=2000, seed=SEED):
 
 
 def summarize_folds(fold_scores):
-    """fold_scores: list of dicts {metric: value}. returns {metric: (mean, std, ci_lo, ci_hi, cv)}."""
+    # fold_scores: list of dicts {metric: value}. returns {metric: (mean, std, ci_lo, ci_hi, cv)}
     out = {}
     for m in METRICS:
         v = np.array([f[m] for f in fold_scores], float)

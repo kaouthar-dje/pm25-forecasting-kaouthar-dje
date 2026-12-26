@@ -1,6 +1,7 @@
-#   1. preprocessing.py : audit, cleaning, EDA, time-series diagnostics, features  
-#   2. splits.py        : final test partition + temporal / spatial / random folds (saved once)
-#   3. prep_checks.py   : 5.3.1-5.3.3 checks on the temporal folds (scaling, selection, outliers)
+# runs part 1 in order:
+# 1- preprocessing.py : data checks, exploration, time series analysis, features
+# 2- splits.py : saves the shared folds
+# 3- prep_checks.py : scaling, feature selection and outlier checks
 import os
 import sys
 import subprocess

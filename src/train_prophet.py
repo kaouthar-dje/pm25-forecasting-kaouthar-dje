@@ -1,8 +1,4 @@
-# this is for part 2 
-#%% model training, validation, test and evaluation for the prophet model
-# protocol sections covered: reproducibility, CV protocols, fair comparison + cost,
-# partition robustness, training-set size, spatial / future generalization,
-# hyperparameter optimisation, final test evaluation.
+# train, validate and test the prophet model
 
 import argparse
 import hashlib
@@ -30,13 +26,13 @@ from prophet_model import ProphetRegressor, PersistenceBaseline
 parser = argparse.ArgumentParser()
 parser.add_argument("--quick", action="store_true", help="4 configurations only (pipeline check)")
 parser.add_argument("--n-jobs", type=int, default=1, help="folds fitted in parallel")
-parser.add_argument("--max-trials", type=int, default=50, help="HP budget (6.5)")
+parser.add_argument("--max-trials", type=int, default=50, help="HP budget")
 args = parser.parse_args()
 np.random.seed(SEED)
 RUN_START = datetime.now()
 
 
-# 1. data, folds, features
+# load data and folds
 df = pd.read_csv(FEATURES_PATH, parse_dates=["date"])
 df = df.set_index("row_id", drop=False)
 folds = {}
@@ -45,29 +41,29 @@ for scheme in ("temporal", "spatial", "standard"):
         folds[scheme] = json.load(fh)
 meta = folds["temporal"]
 DEV_END = pd.Timestamp(meta["dev_end"])
-TEST_IDS = list(meta["test"])                          # final test partition saved by splits.py
-for scheme, body in folds.items():                     # folds index row_id of data_features.csv
+TEST_IDS = list(meta["test"])  # test rows saved by splits.py
+for scheme, body in folds.items():  # folds use the row_id of data_features.csv
     missing = {i for f in body["folds"] for i in f["train"] + f["val"]} - set(df.index)
-    assert not missing, f"{scheme}: {len(missing)} fold row_ids absent from data_features.csv - rerun Part 1"
-assert not set(TEST_IDS) - set(df.index), "test row_ids absent from data_features.csv - rerun Part 1"
+    assert not missing, f"{scheme}: {len(missing)} fold row_ids absent from data_features.csv - run scripts/run_eda.py first"
+assert not set(TEST_IDS) - set(df.index), "test row_ids absent from data_features.csv - run scripts/run_eda.py first"
 
-# candidate regressors: the day-ahead features from part 1 (all known by day t-1).
-# excluded: ids and coordinates, same-day aod/sentinel-5p/weather,
-# and doy_sin/cos (prophet already models yearly seasonality).
-# preprocessing matches part 1 and is learned on training folds only:
-# median imputation, sentinel-5p missing flags, then f-test selection.
-# prophet scales the regressors itself. the number to keep (k) is chosen in section 3b.
+# inputs are the features known at the end of day t-1.
+# left out: station id and name, latitude and longitude, same day values
+# (not known one day ahead) and day of year (prophet already has a yearly season).
+# preprocessing is learned on each training fold only: median + missing flags
+# for the gas columns, then f-test selection. prophet scales the regressors itself.
+# the number of regressors k is chosen below
 REGRESSORS = [c for c in ALL_FEATURES if c in df.columns and c not in CALENDAR_FEATURES]
 S5P_COLS = [c for c in S5P_FEATURES if c in REGRESSORS]
-K_REGRESSORS = None      # set in section 3b
+K_REGRESSORS = None  # set below
 assert TARGET not in REGRESSORS and all(("pm25" not in c) or ("lag" in c or "roll" in c) for c in REGRESSORS)
 assert not set(PREDICTORS) & set(REGRESSORS), "same-day predictors must not be inputs (day-ahead)"
 has_lag = "pm25_lag1" in df.columns
 assert has_lag, "pm25_lag1 missing: the ACF gate disabled lag features - persistence baseline needs it"
 print("Rows: %d | candidate regressors: %d (+%d missing flags)" % (len(df), len(REGRESSORS), len(S5P_COLS)))
 
-# weekly seasonality only if the decision gate supported it (median station ACF at lag 7 >= 0.3)
-WEEKLY = False # part 1 decision gate: lag-7 ACF 0.19 < 0.3 -> no weekly cycle
+# weekly season only if last week's correlation is high enough
+WEEKLY = False  # it was 0.16, so no weekly season
 dev_rows = df[df["date"] <= DEV_END]
 acf7 = float(np.nanmedian([g.set_index("date")[TARGET].asfreq("D").pipe(lambda x: x.corr(x.shift(7)))
                            for _, g in dev_rows.groupby("id")]))
@@ -75,7 +71,7 @@ WEEKLY = bool(acf7 >= 0.3)
 print("Median station ACF lag-7 (development only) = %.3f -> weekly seasonality %s" % (acf7, "ON" if WEEKLY else "OFF"))
 
 
-# tuning data: the last 20 % of each temporal training fold is the inner validation block
+# the last 20 % of each temporal training fold is used for tuning
 inner = []
 for f in folds["temporal"]["folds"]:
     d = df.loc[f["train"], "date"]
@@ -84,16 +80,16 @@ for f in folds["temporal"]["folds"]:
                   "val": d.index[d >= cut].tolist()})
 folds["inner"] = {"folds": inner}
 
-# 2. search space: predefined, never data-dependent
+# search space for prophet
 SEARCH_SPACE = {"changepoint_prior_scale": [0.001, 0.01, 0.1, 0.5, 1.0],
                 "seasonality_prior_scale": [0.01, 0.1, 1.0, 10.0],
                 "seasonality_mode": ["additive", "multiplicative"]}
-KEY_PARAMS = ["changepoint_prior_scale", "seasonality_prior_scale"]   # varied +-1 step for robustness
+KEY_PARAMS = ["changepoint_prior_scale", "seasonality_prior_scale"]  # moved one step up and down to check robustness
 GRID = [dict(zip(SEARCH_SPACE, v)) for v in itertools.product(*SEARCH_SPACE.values())]
 if args.quick:
     CONFIGS = GRID[:4]
 elif len(GRID) <= args.max_trials:
-    CONFIGS = GRID     # 40 combinations <= budget of 50: random search covers the whole grid
+    CONFIGS = GRID  # 40 combinations fit in the budget of 50, so all are tested
 else:
     rng = np.random.default_rng(SEED)
     CONFIGS = [GRID[i] for i in sorted(rng.choice(len(GRID), args.max_trials, replace=False))]
@@ -102,8 +98,8 @@ print("Search: %d configurations x %d temporal folds" % (len(CONFIGS), len(folds
 
 
 def prophet_factory(params, k="selected"):
-    """k = number of regressors kept by the F-test in each training fold (0 = no regressor,
-    none = all candidates, "selected" = the value chosen in section 3b)."""
+    # k = number of regressors kept by the F-test in each training fold (0 = no regressor,
+    # none = all candidates, "selected" = the chosen value).
     k = K_REGRESSORS if k == "selected" else k
     regs = [] if k == 0 else REGRESSORS
     return lambda: ProphetRegressor(regressors=list(regs), s5p_cols=[c for c in S5P_COLS if c in regs],
@@ -114,7 +110,7 @@ def baseline_factory():
     return PersistenceBaseline("pm25_lag1")
 
 
-# 3. fold runner
+# run one model on the folds
 def fit_one(factory, train_ids, val_ids):
     tr, va = df.loc[train_ids], df.loc[val_ids]
     model = factory()
@@ -129,13 +125,13 @@ def fit_one(factory, train_ids, val_ids):
 
 _cache = {}
 def run_cv(key, factory, scheme):
-    """fits one model on every fold of `scheme` (in parallel). cached by (key, scheme)."""
+    # fits one model on every fold of scheme (in parallel). cached by (key, scheme)
     if (key, scheme) not in _cache:
         fl = folds[scheme]["folds"]
         t0 = time.perf_counter()
         res = Parallel(n_jobs=args.n_jobs)(delayed(fit_one)(factory, f["train"], f["val"]) for f in fl)
         for f, r in zip(fl, res):
-            r["fold"] = f["fold"] - 1          # schema: folds numbered 0-4
+            r["fold"] = f["fold"] - 1  # folds are numbered 0-4
         _cache[(key, scheme)] = {"folds": res, "wall_time": time.perf_counter() - t0}
     return _cache[(key, scheme)]
 
@@ -149,10 +145,9 @@ def cfg_key(p, k="selected"):
     return f"prophet|k={k}|" + "|".join(f"{n}={p[n]}" for n in SEARCH_SPACE)
 
 
-# 3b. choose how many regressors to keep 
-# try k = 0 (trend + yearly only), 5, 10, 20 and all, with default prophet settings,
-# on the inner folds and before tuning.
-# pick the lowest rmse, or the fewest regressors within 1% of it.
+# choose the number of regressors (0, 5, 10, 20, all) using prophet's default
+# settings on the tuning blocks
+# lowest rmse wins, and within 1 % of it the smallest number
 K_START = datetime.now()
 PROPHET_DEFAULT = {"changepoint_prior_scale": 0.05, "seasonality_prior_scale": 10.0, "seasonality_mode": "additive"}
 K_OPTIONS = [0, 5, 10, 20, None]
@@ -170,13 +165,12 @@ best_k_rmse = k_df["mean_rmse"].min()
 ok = k_df[k_df["mean_rmse"] <= 1.01 * best_k_rmse].sort_values("n_used")
 K_REGRESSORS = K_OPTIONS[int(ok.index[0])]
 k_df["selected"] = k_df.index == ok.index[0]
-k_df.to_csv(os.path.join(GROUP_RESULTS_DIR, "regressor_count_check.csv"), index=False, encoding="utf-8")
 K_END = datetime.now()
 print("Number of regressors kept per fold: %s (exogenous predictors %s)"
       % ("all" if K_REGRESSORS is None else K_REGRESSORS, "NOT supported" if K_REGRESSORS == 0 else "supported"))
 
 
-# 4. hyperparameter search on the inner blocks of the training folds only
+# hyperparameter search, on the tuning blocks only
 experiments = []
 def log_experiment(model_id, description, fold_file, start, params, notes="", n_trials=1, regressors=None):
     experiments.append({"model_id": model_id, "description": description, "params": params,
@@ -204,8 +198,8 @@ log_experiment(MODEL_ID, "Prophet HP search (G13 space), temporal CV", "folds_te
                {"search_space": SEARCH_SPACE}, n_trials=len(CONFIGS))
 print("\nSearch done in %.0f s. Top-3:\n%s" % (SEARCH_TIME, search_df.head(3).to_string(index=False)))
 
-# 5. robustness of the top-3: each key parameter one grid step up / down
-ROBUST_TOL = 0.05     # "stable" if every neighbour changes mean RMSE by <= 5 %
+# check how stable the top 3 are when one setting moves a step
+ROBUST_TOL = 0.05  # stable if rmse changes by 5 % or less
 robustness = []
 for rank, p in enumerate(TOP3, 1):
     ref = mean_rmse(run_cv(cfg_key(p), prophet_factory(p), "inner"))
@@ -226,14 +220,14 @@ for rank in (1, 2, 3)[:len(TOP3)]:
     verdict[rank] = ("stable" if worst <= ROBUST_TOL else "sensitive") + " (max |dRMSE| = %.1f%%)" % (100 * worst)
 print("\nRobustness verdicts:", verdict)
 
-# selected = rank 1 (lowest mean inner RMSE)
+# best configuration = lowest mean rmse
 BEST = TOP3[0]
 best_key = cfg_key(BEST)
 
-# 6. evaluation of the selected config on all schemes + references
-evals = {}   # (model_id, scheme) -> run
+# score the selected model on all schemes
+evals = {}  # key is (model, scheme)
 
-# nested temporal evaluation: each outer fold uses only its own inner block to choose k and the settings
+# each temporal fold uses the settings chosen from its own training data
 nested, nested_choice = [], []
 for i, f in enumerate(folds["temporal"]["folds"]):
     scores_k = [k_runs[k]["folds"][i]["scores"]["rmse"] for k in K_OPTIONS]
@@ -246,16 +240,18 @@ for i, f in enumerate(folds["temporal"]["folds"]):
 for scheme in ("temporal", "spatial", "standard"):
     start = datetime.now()
     evals[(MODEL_ID, scheme)] = {"folds": nested} if scheme == "temporal" else run_cv(best_key, prophet_factory(BEST), scheme)
-    log_experiment(MODEL_ID, f"Prophet selected config, {scheme} CV", f"folds_{scheme}.json", start, BEST)
+    nested_run = scheme == "temporal"
+    log_experiment(MODEL_ID, f"Prophet {'per-fold (nested)' if nested_run else 'selected'} config, {scheme} CV",
+                   f"folds_{scheme}.json", start, {"per_fold": nested_choice} if nested_run else BEST)
     evals[("persistence_baseline", scheme)] = run_cv("baseline", baseline_factory, scheme)
 
 for (mid, scheme), run in evals.items():
     s = summarize_folds([r["scores"] for r in run["folds"]])
     print("%-22s %-9s RMSE %.3f ± %.3f  MAE %.3f  R2 %.3f" % (mid, scheme, s["rmse"][0], s["rmse"][1], s["mae"][0], s["r2"][0]))
 
-# 7. effect of training set size
-# validation is always fold 5's block. we train on the latest x% of dates before it (1-day gap)
-# so only the amount of training data changes
+# training set size test
+# validation is always temporal fold 5. we train on the most recent x % of the dates
+# before it (with a 1 day gap), so only the amount of training data changes.
 FRACTIONS = [0.10, 0.25, 0.50, 0.75, 1.00]
 dev = df[df["date"] <= DEV_END]
 last_fold = folds["temporal"]["folds"][-1]
@@ -277,7 +273,7 @@ for mid, fac in ((MODEL_ID, prophet_factory(BEST)), ("persistence_baseline", bas
                           "train_start": pd.Timestamp(keep[0]).date(), "run": r, **r["scores"]})
 ts_df = pd.DataFrame([{k: v for k, v in t.items() if k != "run"} for t in trainsize])
 p_ts = ts_df[ts_df["model_id"] == MODEL_ID].sort_values("train_size").reset_index(drop=True)
-# plateau: first size after which the next increase improves RMSE by < 5 %
+# plateau: after this, more data improves rmse by less than 5 %
 plateau = None
 for i in range(len(p_ts) - 1):
     best_later = p_ts.loc[i + 1:, "rmse"].min()
@@ -287,7 +283,7 @@ log_experiment(MODEL_ID, "training-set size sensitivity (10-100 %)", "folds_temp
                notes=f"validation from {val_start.date()}; plateau at {plateau}")
 print("\nTraining-size sensitivity:\n", ts_df.round(3).to_string(index=False), "\nPlateau at:", plateau)
 
-# 8. final test (untouched): refit on the whole development period
+# final test: train on all development data, predict 2025-2026
 start = datetime.now()
 dev_ids, test_ids = df.index[df["date"] <= DEV_END].tolist(), TEST_IDS
 final = {}
@@ -310,18 +306,15 @@ station_test = test.groupby(["id", "sensor_name"]).agg(n=("sq", "size"), mse=("s
                                                         bias=("error", "mean"), latitude=("latitude", "first"),
                                                         longitude=("longitude", "first")).reset_index()
 station_test["rmse"] = np.sqrt(station_test.pop("mse"))
-# error by PM2.5 level checks how badly extreme episodes are predicted
+# error by pollution level
 test["pm25_level"] = pd.cut(test[TARGET], [0, 10, 25, 50, np.inf], labels=["<10", "10-25", "25-50", ">50"])
 by_level = test.groupby("pm25_level", observed=False).agg(n=("sq", "size"), mse=("sq", "mean"), bias=("error", "mean"))
 by_level["rmse"] = np.sqrt(by_level.pop("mse"))
-monthly.to_csv(os.path.join(GROUP_RESULTS_DIR, "test_monthly_rmse.csv"), encoding="utf-8")
-station_test.to_csv(os.path.join(GROUP_RESULTS_DIR, "test_station_errors.csv"), index=False, encoding="utf-8")
-by_level.to_csv(os.path.join(GROUP_RESULTS_DIR, "test_errors_by_pm25_level.csv"), encoding="utf-8")
 print("\nFINAL TEST:", {k: round(v, 3) for k, v in final[MODEL_ID]["scores"].items()},
       "| baseline:", {k: round(v, 3) for k, v in final["persistence_baseline"]["scores"].items()})
 print("Monthly test RMSE:\n", monthly.round(2))
 
-# spatial CV: station-level errors
+# spatial cv: error per station
 sp_rows = []
 for r in evals[(MODEL_ID, "spatial")]["folds"]:
     v = df.loc[r["val_ids"]]
@@ -333,10 +326,9 @@ sp["sq"] = sp["err"] ** 2
 station_spatial = (sp.groupby(["fold", "id", "sensor_name", "latitude", "longitude"])
                      .agg(n=("sq", "size"), mse=("sq", "mean"), bias=("err", "mean")).reset_index())
 station_spatial["rmse"] = np.sqrt(station_spatial.pop("mse"))
-station_spatial.to_csv(os.path.join(GROUP_RESULTS_DIR, "spatial_station_errors.csv"), index=False, encoding="utf-8")
 
 
-# spatial CV without past PM2.5: places that has no monitor
+# spatial cv without past pm2.5, like a place with no monitor
 NO_HIST = [c for c in REGRESSORS if c not in PM25_HISTORY]
 def no_history_factory():
     return ProphetRegressor(regressors=[] if K_REGRESSORS == 0 else list(NO_HIST),
@@ -346,7 +338,7 @@ no_hist = run_cv("no_history", no_history_factory, "spatial")
 print("Spatial CV without past PM2.5: RMSE %.3f" % mean_rmse(no_hist))
 
 
-# 9. CSV deliverables
+# save the csv files
 HARDWARE = "%s; %d CPU" % (platform.processor() or platform.machine(), os.cpu_count() or 0)
 try:
     HARDWARE += "; %.0f GB RAM" % (os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9)
@@ -389,14 +381,16 @@ def add_rows(model_id, scheme, run_folds, split="validation", train_size=1.0, co
                          "n_features": run_folds[0]["n_features"]})
 
 params_note = lambda p: "; ".join(f"{k}={v}" for k, v in p.items())
-# selected config on the three schemes and references
+# selected model and baseline on the three schemes
 for (mid, scheme), run in evals.items():
     note = params_note(BEST) if mid != "persistence_baseline" else "pm25(t+1) = pm25(t)"
+    if mid == MODEL_ID and scheme == "temporal":
+        note = "settings chosen per fold from its own training data (see hyperparameters.csv)"
     if mid == MODEL_ID:
         note += "; mean fit time per fold, inference on n_samples rows"
     add_rows(mid, scheme, run["folds"], config_rank=1 if mid == MODEL_ID else np.nan,
              search_time=SEARCH_TIME if (mid == MODEL_ID and scheme == "temporal") else np.nan, notes=note)
-# bootstrap ci of each spatial fold (resampling the validation rows of that fold)
+# confidence interval for each spatial fold
 for r in evals[(MODEL_ID, "spatial")]["folds"]:
     y_true = df.loc[r["val_ids"], TARGET]
     for m in METRICS:
@@ -405,27 +399,27 @@ for r in evals[(MODEL_ID, "spatial")]["folds"]:
             if (row["model_id"] == MODEL_ID and row["cv_scheme"] == "spatial" and row["niveau"] == "fold"
                     and row["cv_fold"] == r["fold"] and row["metric"] == m):
                 row.update(ci_lower=lo, ci_upper=hi)
-# top-2 and top-3 (temporal) + robustness neighbours
+# second and third best, and the robustness runs
 for rank, p in enumerate(TOP3[1:], 2):
     add_rows(MODEL_ID, "temporal", run_cv(cfg_key(p), prophet_factory(p), "temporal")["folds"],
              config_rank=rank, notes=params_note(p))
 for _, rb in rob_df.iterrows():
     p = {**TOP3[int(rb["config_rank"]) - 1], rb["param"]: rb["value"]}
-    add_rows(MODEL_ID, "temporal", run_cv(cfg_key(p), prophet_factory(p), "temporal")["folds"],
+    add_rows(MODEL_ID, "inner", run_cv(cfg_key(p), prophet_factory(p), "inner")["folds"],
              config_rank=int(rb["config_rank"]), variant=rb["variant"], delta=rb["delta"],
              notes="%s -> %s; %s" % (rb["param"], rb["value"], params_note(p)))
-# 3b: number-of-regressors check
+# number of regressors check
 for k, run in k_runs.items():
     add_rows(MODEL_ID, "inner", run["folds"], variant="regressor_count",
              notes="k_regressors=%s; Prophet default settings %s" % ("all" if k is None else k, params_note(PROPHET_DEFAULT)))
 add_rows(MODEL_ID, "spatial", no_hist["folds"], variant="no_pm25_history",
          notes="past PM2.5 removed; " + params_note(BEST))
-# training-size sensitivity
+# training size test
 for t in trainsize:
     add_rows(t["model_id"], "temporal", [t["run"]], train_size=t["train_size"], add_global=False,
              fold_file="folds_temporal.json (fold 5 validation block)",
              notes="train from %s; plateau(prophet)=%s" % (t["train_start"], plateau))
-# final test (bootstrap ci over test rows)
+# final test
 for mid, r in final.items():
     add_rows(mid, "temporal", [r], split="test", add_global=False, fold_file="folds_temporal.json (test row ids)",
              notes="refit on full development period")
@@ -436,7 +430,7 @@ for mid, r in final.items():
                 row.update(ci_lower=lo, ci_upper=hi, cv_purpose="generalization", niveau="global")
 
 results = pd.DataFrame(rows)
-# baseline value + MASE (MAE / persistence MAE on the same rows)
+# baseline value and mase (mae compared to persistence)
 key = ["dataset_split", "cv_scheme", "cv_fold", "niveau", "metric", "train_size"]
 bl = (results[(results["model_id"] == "persistence_baseline") & (results["robustness_variant"] == "reference")]
       [key + ["value"]].rename(columns={"value": "baseline_metric_value"}).drop_duplicates(key))
@@ -456,7 +450,7 @@ RESULTS_COLUMNS = ["model_id", "model_group", "model_family", "dataset_split", "
                    "model_size_mb", "n_parameters", "n_trees", "hardware", "n_features", "fold_file", "notes"]
 results[RESULTS_COLUMNS].to_csv(os.path.join(GROUP_RESULTS_DIR, "results.csv"), index=False, encoding="utf-8")
 
-# random K-fold RMSE. temporal / spatial RMSE (negative = random is optimistic)
+# optimism gap: random minus temporal or spatial rmse (negative = random looks too good)
 g = {s: mean_rmse(evals[(MODEL_ID, s)]) for s in ("temporal", "spatial", "standard")}
 optimism = {"random_minus_temporal": g["standard"] - g["temporal"], "random_minus_spatial": g["standard"] - g["spatial"]}
 print("\nOptimism gaps (RMSE):", {k: round(v, 3) for k, v in optimism.items()})
@@ -471,7 +465,7 @@ for rank, p in enumerate(TOP3, 1):
              "weekly_seasonality": str(WEEKLY), "daily_seasonality": "False",
              "n_candidate_regressors": str(len(REGRESSORS)),
              "regressor_selection": "none (no regressor)" if K_REGRESSORS == 0 else
-                                    f"f_test_k{'all' if K_REGRESSORS is None else K_REGRESSORS} (per training fold, section 3b)",
+                                    f"f_test_k{'all' if K_REGRESSORS is None else K_REGRESSORS} (per training fold)",
              "horizon": str(HORIZON_DAYS)}
     for name, val in {**p, **extra}.items():
         hp_rows.append({"model_id": MODEL_ID, "model_group": MODEL_GROUP, "cv_repetition": 0, "cv_fold": -1,
@@ -506,12 +500,7 @@ for e in experiments:
 pd.DataFrame(exp_rows).to_csv(os.path.join(GROUP_RESULTS_DIR, "experiments.csv"), index=False, encoding="utf-8")
 
 # regressors kept in each fold
-reg_rows = [{"model_id": mid, "cv_scheme": SCHEME_NAME[scheme], "cv_fold": r["fold"], "regressors": r["regressors_used"]}
-            for (mid, scheme), run in evals.items() if mid == MODEL_ID for r in run["folds"]]
-reg_rows.append({"model_id": MODEL_ID, "cv_scheme": "final_test", "cv_fold": -1, "regressors": final[MODEL_ID]["regressors_used"]})
-pd.DataFrame(reg_rows).to_csv(os.path.join(GROUP_RESULTS_DIR, "prophet_regressors_by_fold.csv"), index=False, encoding="utf-8")
-
-# predictions.csv: every validation/test prediction
+# predictions.csv: every prediction (needed later for the statistical tests)
 pred_rows = []
 for (mid, scheme), run in evals.items():
     for r in run["folds"]:
@@ -525,7 +514,7 @@ preds = preds.merge(df[["row_id", "date", "id", "sensor_name", TARGET]].reset_in
 preds.to_csv(os.path.join(GROUP_RESULTS_DIR, "predictions.csv"), index=False, encoding="utf-8")
 
 
-# 10. figures
+# figures
 def savefig(fig, name):
     fig.savefig(os.path.join(MODEL_FIG_DIR, name + ".png"), dpi=120, bbox_inches="tight"); plt.close(fig)
 
@@ -570,14 +559,14 @@ ax.boxplot(data); ax.set_xticks(range(1, len(labels) + 1), labels, rotation=45, 
 ax.set_ylabel("fold RMSE (µg/m³)"); ax.set_title("Fold-level RMSE by model and scheme"); savefig(fig, "fold_rmse_by_scheme")
 
 
-# 11. short summary for the report
+# short summary
 def fmt(mid, scheme):
     s = summarize_folds([r["scores"] for r in evals[(mid, scheme)]["folds"]])
     return "%.2f ± %.2f [%.2f, %.2f] | MAE %.2f | R² %.3f" % (s["rmse"][0], s["rmse"][1], s["rmse"][2], s["rmse"][3], s["mae"][0], s["r2"][0])
 lines = [f"# {MODEL_ID} ({MODEL_GROUP}) - modelling summary", "",
          f"Run: {RUN_START:%Y-%m-%d %H:%M} | {HARDWARE} | candidate regressors: {len(REGRESSORS)}, kept per fold: {'all' if K_REGRESSORS is None else K_REGRESSORS} | weekly seasonality: {WEEKLY}", "",
          f"Regressors kept on the final fit: {final[MODEL_ID]['regressors_used']}", "",
-         "Number of regressors (section 3b): " + "; ".join("k=%s RMSE %.3f" % (r.k_regressors, r.mean_rmse) for r in k_df.itertuples()),
+         "Number of regressors: " + "; ".join("k=%s RMSE %.3f" % (r.k_regressors, r.mean_rmse) for r in k_df.itertuples()),
          f"Selected config: {params_note(BEST)} (search: {SEARCH_STRATEGY}, {len(CONFIGS)} configs, {SEARCH_TIME:.0f} s)",
          f"Robustness: " + "; ".join(f"rank {k}: {v}" for k, v in verdict.items()), "",
          "## CV RMSE (mean ± std [95% bootstrap CI over 5 folds])"]
@@ -597,7 +586,5 @@ lines += ["", f"Optimism gaps: random - temporal = {optimism['random_minus_tempo
           f"- Prophet: RMSE {fs['rmse']:.2f} | MAE {fs['mae']:.2f} | R² {fs['r2']:.3f} | MAPE {fs['mape']:.1f}%",
           f"- Persistence: RMSE {fb['rmse']:.2f} | MAE {fb['mae']:.2f} | R² {fb['r2']:.3f}",
           f"- Errors by PM2.5 level:\n{by_level.round(2).to_string()}"]
-with open(os.path.join(GROUP_RESULTS_DIR, "summary_modelling.md"), "w", encoding="utf-8") as fh:
-    fh.write("\n".join(lines) + "\n")
 print("\n" + "\n".join(lines))
 print("\nAll outputs in", GROUP_RESULTS_DIR, "and", MODEL_FIG_DIR)
