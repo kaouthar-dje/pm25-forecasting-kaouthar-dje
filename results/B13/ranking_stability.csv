@@ -1,0 +1,37 @@
+model_group,model_a,model_b,comparison_axis,spearman_rho,jaccard_top5,rho_threshold_met,jaccard_threshold_met,notes,cv_scheme,item_a,item_b,jaccard_top3
+G13,prophet_pm25,prophet_pm25,across_folds,1.0,1.0,True,True,random_diagnostic: fold0 vs fold1,random_diagnostic,fold0,fold1,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,1.0,1.0,True,True,random_diagnostic: fold0 vs fold2,random_diagnostic,fold0,fold2,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,1.0,1.0,True,True,random_diagnostic: fold0 vs fold3,random_diagnostic,fold0,fold3,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.9990176817288802,1.0,True,True,random_diagnostic: fold0 vs fold4,random_diagnostic,fold0,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,1.0,1.0,True,True,random_diagnostic: fold1 vs fold2,random_diagnostic,fold1,fold2,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,1.0,1.0,True,True,random_diagnostic: fold1 vs fold3,random_diagnostic,fold1,fold3,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.9990176817288802,1.0,True,True,random_diagnostic: fold1 vs fold4,random_diagnostic,fold1,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,1.0,1.0,True,True,random_diagnostic: fold2 vs fold3,random_diagnostic,fold2,fold3,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.9990176817288802,1.0,True,True,random_diagnostic: fold2 vs fold4,random_diagnostic,fold2,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.9990176817288802,1.0,True,True,random_diagnostic: fold3 vs fold4,random_diagnostic,fold3,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.7288801571709235,1.0,False,True,spatial: fold0 vs fold1,spatial,fold0,fold1,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.5746561886051081,0.6666666666666666,False,True,spatial: fold0 vs fold2,spatial,fold0,fold2,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.7053045186640472,0.6666666666666666,False,True,spatial: fold0 vs fold3,spatial,fold0,fold3,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.5756385068762279,0.6666666666666666,False,True,spatial: fold0 vs fold4,spatial,fold0,fold4,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.8330058939096268,0.6666666666666666,True,True,spatial: fold1 vs fold2,spatial,fold1,fold2,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.9990176817288802,0.6666666666666666,True,True,spatial: fold1 vs fold3,spatial,fold1,fold3,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.8339882121807466,0.6666666666666666,True,True,spatial: fold1 vs fold4,spatial,fold1,fold4,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.8447937131630648,0.6666666666666666,True,True,spatial: fold2 vs fold3,spatial,fold2,fold3,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.9990176817288802,1.0,True,True,spatial: fold2 vs fold4,spatial,fold2,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.8457760314341847,0.6666666666666666,True,True,spatial: fold3 vs fold4,spatial,fold3,fold4,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.5137524557956779,0.6,False,False,temporal: fold0 vs fold1,temporal,fold0,fold1,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.41465742516126447,0.0,False,False,temporal: fold0 vs fold2,temporal,fold0,fold2,0.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.56286836935167,0.8,False,True,temporal: fold0 vs fold3,temporal,fold0,fold3,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.3732809430255403,0.6,False,False,temporal: fold0 vs fold4,temporal,fold0,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,0.41465742516126447,0.0,False,False,temporal: fold1 vs fold2,temporal,fold1,fold2,0.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.38703339882121807,0.5,False,False,temporal: fold1 vs fold3,temporal,fold1,fold3,1.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.243614931237721,0.6,False,False,temporal: fold1 vs fold4,temporal,fold1,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_folds,-0.35086397513645456,0.0,False,False,temporal: fold2 vs fold3,temporal,fold2,fold3,0.0
+G13,prophet_pm25,prophet_pm25,across_folds,-0.38276070014885943,0.0,False,False,temporal: fold2 vs fold4,temporal,fold2,fold4,0.0
+G13,prophet_pm25,prophet_pm25,across_folds,0.5992141453831041,0.8,False,True,temporal: fold3 vs fold4,temporal,fold3,fold4,0.5
+G13,prophet_pm25,prophet_pm25,across_schemes,0.603316521975052,0.6666666666666666,False,True,all: temporal vs spatial,all,temporal,spatial,0.5
+G13,prophet_pm25,prophet_pm25,across_schemes,0.6207206068652752,0.6666666666666666,False,True,all: temporal vs random_diagnostic,all,temporal,random_diagnostic,0.5
+G13,prophet_pm25,prophet_pm25,across_schemes,0.9190304154146423,0.6666666666666666,True,True,all: spatial vs random_diagnostic,all,spatial,random_diagnostic,1.0
+G13,prophet_pm25 rank1,prophet_pm25 rank2,across_models,0.9999999999999999,1.0,True,True,temporal: rank1 vs rank2,temporal,rank1,rank2,1.0
+G13,prophet_pm25 rank1,prophet_pm25 rank3,across_models,0.9999999999999999,1.0,True,True,temporal: rank1 vs rank3,temporal,rank1,rank3,1.0
+G13,prophet_pm25 rank2,prophet_pm25 rank3,across_models,0.9999999999999999,1.0,True,True,temporal: rank2 vs rank3,temporal,rank2,rank3,1.0

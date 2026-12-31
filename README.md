@@ -56,7 +56,7 @@ pm25-forecasting-g13/
 ├── scripts/
 │   ├── run_eda.py           runs Part 1
 │   └── run_training.py      runs Part 2
-├── results/                 Exploratory_Data.csv, Exploratory_temporal.csv, B13-14/
+├── results/                 Exploratory_Data.csv, Exploratory_temporal.csv, B13/
 ├── folds/                   folds_temporal.json, folds_spatial.json, folds_standard.json
 ├── figures/
 ├── reports/                 REPORTS.docx
@@ -96,4 +96,4 @@ Random seed: 42. Python 3.12; library versions are in `requirements.txt`.
 python scripts/run_evaluation.py
 ```
 
-Writes `results/B13-14/comparisons.csv` from `predictions.csv` (no retraining).
+Writes `results/B13/comparisons.csv` from `predictions.csv` (no retraining).

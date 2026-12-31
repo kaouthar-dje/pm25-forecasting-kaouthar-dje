@@ -1,4 +1,4 @@
-# runs part 3, step 3: ablation study -> results/B13-14/ablation.csv
+# runs part 3, step 3: ablation study -> results/B13/ablation.csv
 import logging
 import os
 import sys

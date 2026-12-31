@@ -1,0 +1,63 @@
+model_id,model_group,cv_repetition,cv_fold,config_rank,is_selected,hyperparameter,value,binome_id
+prophet_pm25,G13,0,-1,1,True,changepoint_prior_scale,0.01,B13
+prophet_pm25,G13,0,-1,1,True,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,-1,1,True,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,-1,1,True,inner_rmse_mean,6.8815,B13
+prophet_pm25,G13,0,-1,1,True,inner_rmse_std,4.2061,B13
+prophet_pm25,G13,0,-1,1,True,robustness_verdict,stable (max |dRMSE| = 1.7%),B13
+prophet_pm25,G13,0,-1,1,True,search_strategy,random (budget >= grid size -> exhaustive),B13
+prophet_pm25,G13,0,-1,1,True,n_trials,40,B13
+prophet_pm25,G13,0,-1,1,True,yearly_seasonality,True,B13
+prophet_pm25,G13,0,-1,1,True,weekly_seasonality,False,B13
+prophet_pm25,G13,0,-1,1,True,daily_seasonality,False,B13
+prophet_pm25,G13,0,-1,1,True,n_candidate_regressors,28,B13
+prophet_pm25,G13,0,-1,1,True,regressor_selection,f_test_k5 (per training fold),B13
+prophet_pm25,G13,0,-1,1,True,horizon,1,B13
+prophet_pm25,G13,0,-1,2,False,changepoint_prior_scale,1.0,B13
+prophet_pm25,G13,0,-1,2,False,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,-1,2,False,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,-1,2,False,inner_rmse_mean,6.9001,B13
+prophet_pm25,G13,0,-1,2,False,inner_rmse_std,4.0453,B13
+prophet_pm25,G13,0,-1,2,False,robustness_verdict,stable (max |dRMSE| = 2.4%),B13
+prophet_pm25,G13,0,-1,2,False,search_strategy,random (budget >= grid size -> exhaustive),B13
+prophet_pm25,G13,0,-1,2,False,n_trials,40,B13
+prophet_pm25,G13,0,-1,2,False,yearly_seasonality,True,B13
+prophet_pm25,G13,0,-1,2,False,weekly_seasonality,False,B13
+prophet_pm25,G13,0,-1,2,False,daily_seasonality,False,B13
+prophet_pm25,G13,0,-1,2,False,n_candidate_regressors,28,B13
+prophet_pm25,G13,0,-1,2,False,regressor_selection,f_test_k5 (per training fold),B13
+prophet_pm25,G13,0,-1,2,False,horizon,1,B13
+prophet_pm25,G13,0,-1,3,False,changepoint_prior_scale,0.5,B13
+prophet_pm25,G13,0,-1,3,False,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,-1,3,False,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,-1,3,False,inner_rmse_mean,6.9036,B13
+prophet_pm25,G13,0,-1,3,False,inner_rmse_std,4.0420,B13
+prophet_pm25,G13,0,-1,3,False,robustness_verdict,stable (max |dRMSE| = 2.8%),B13
+prophet_pm25,G13,0,-1,3,False,search_strategy,random (budget >= grid size -> exhaustive),B13
+prophet_pm25,G13,0,-1,3,False,n_trials,40,B13
+prophet_pm25,G13,0,-1,3,False,yearly_seasonality,True,B13
+prophet_pm25,G13,0,-1,3,False,weekly_seasonality,False,B13
+prophet_pm25,G13,0,-1,3,False,daily_seasonality,False,B13
+prophet_pm25,G13,0,-1,3,False,n_candidate_regressors,28,B13
+prophet_pm25,G13,0,-1,3,False,regressor_selection,f_test_k5 (per training fold),B13
+prophet_pm25,G13,0,-1,3,False,horizon,1,B13
+prophet_pm25,G13,0,0,1,True,k_regressors,5,B13
+prophet_pm25,G13,0,0,1,True,changepoint_prior_scale,1.0,B13
+prophet_pm25,G13,0,0,1,True,seasonality_prior_scale,10.0,B13
+prophet_pm25,G13,0,0,1,True,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,1,1,True,k_regressors,5,B13
+prophet_pm25,G13,0,1,1,True,changepoint_prior_scale,0.001,B13
+prophet_pm25,G13,0,1,1,True,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,1,1,True,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,2,1,True,k_regressors,0,B13
+prophet_pm25,G13,0,2,1,True,changepoint_prior_scale,0.01,B13
+prophet_pm25,G13,0,2,1,True,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,2,1,True,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,3,1,True,k_regressors,5,B13
+prophet_pm25,G13,0,3,1,True,changepoint_prior_scale,1.0,B13
+prophet_pm25,G13,0,3,1,True,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,3,1,True,seasonality_mode,multiplicative,B13
+prophet_pm25,G13,0,4,1,True,k_regressors,5,B13
+prophet_pm25,G13,0,4,1,True,changepoint_prior_scale,1.0,B13
+prophet_pm25,G13,0,4,1,True,seasonality_prior_scale,0.01,B13
+prophet_pm25,G13,0,4,1,True,seasonality_mode,multiplicative,B13

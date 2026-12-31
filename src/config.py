@@ -73,7 +73,7 @@ GAP_DAYS = 1  # one unused day between training and validation in the inner spli
 N_SPLITS = 5  # 5 folds per scheme
 
 
-BINOME_ID = "B13-14"  # results are saved in results/B13-14/
+BINOME_ID = "B13"  # results are saved in results/B13/
 GROUP_RESULTS_DIR = os.path.join(RESULTS_DIR, BINOME_ID)
 MODEL_FIG_DIR = os.path.join(FIG_DIR, "modelling")
 for _d in (GROUP_RESULTS_DIR, MODEL_FIG_DIR):

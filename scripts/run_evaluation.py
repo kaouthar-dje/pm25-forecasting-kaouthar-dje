@@ -1,4 +1,4 @@
-# runs part 3, step 1: statistical tests -> results/B13-14/comparisons.csv
+# runs part 3, step 1: statistical tests -> results/B13/comparisons.csv
 # needs predictions.csv, created by scripts/run_training.py
 import os
 import sys

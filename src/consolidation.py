@@ -1,5 +1,5 @@
 # result consolidation (brief 9.2 / 9.3)
-# gathers the standard csv files of every results/BXX-YY/ folder into results/consolidated/
+# gathers the standard csv files 
 import glob
 import os
 import shutil
@@ -19,9 +19,9 @@ COMMON_FILES = ["Exploratory_Data", "Exploratory_temporal"]
 
 def consolidate():
     os.makedirs(CONSOLIDATED_DIR, exist_ok=True)
-    groups = sorted(d for d in glob.glob(os.path.join(RESULTS_DIR, "B*-*")) if os.path.isdir(d))
+    groups = sorted(d for d in glob.glob(os.path.join(RESULTS_DIR, "B*")) if os.path.isdir(d))
     if not groups:
-        raise FileNotFoundError("no results/BXX-YY/ folder found")
+        raise FileNotFoundError("no results/B13/ folder found")
 
     for name in GROUP_FILES:
         parts = []
