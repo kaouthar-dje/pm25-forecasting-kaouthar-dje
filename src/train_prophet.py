@@ -19,9 +19,9 @@ import matplotlib.pyplot as plt
 from joblib import Parallel, delayed
 
 from config import *
-from evaluation import METRICS, compute_metrics, bootstrap_ci, bootstrap_metric_ci, summarize_folds
+from test_evaluation import METRICS, compute_metrics, bootstrap_ci, bootstrap_metric_ci, summarize_folds
 from features import ALL_FEATURES, CALENDAR_FEATURES, PM25_HISTORY, S5P_FEATURES
-from prophet_model import ProphetRegressor, PersistenceBaseline
+from models import ProphetRegressor, PersistenceBaseline
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--quick", action="store_true", help="4 configurations only (pipeline check)")

@@ -43,15 +43,15 @@ pm25-forecasting-g13/
 ├── notebooks/
 │   ├── 01_eda.ipynb         exploratory data analysis
 │   ├── 02_timeseries.ipynb  time-series analysis, decision gate, features and folds
-│   └── 03_modelling.ipynb   model results
+│   └── 03_test_models.ipynb   model tests and results
 ├── src/
 │   ├── config.py            paths, variables, rules, seed (42)
 │   ├── preprocessing.py     data checks, EDA, time-series analysis, feature table
 │   ├── features.py          day-ahead features
 │   ├── splits.py            saves the shared folds, with checks
 │   ├── prep_checks.py       imputation, scaling, feature selection, outliers
-│   ├── prophet_model.py     Prophet model + persistence baseline
-│   ├── evaluation.py        metrics and confidence intervals
+│   ├── models.py            Prophet model + persistence baseline
+│   ├── test_evaluation.py   metrics, confidence intervals, statistical tests
 │   └── train_prophet.py     hyperparameter search, cross-validation, final test
 ├── scripts/
 │   ├── run_eda.py           runs Part 1
@@ -89,3 +89,11 @@ python scripts/run_training.py           # full run
 
 
 Random seed: 42. Python 3.12; library versions are in `requirements.txt`.
+
+## How to run (Part 3 - statistical tests)
+
+```bash
+python scripts/run_evaluation.py
+```
+
+Writes `results/B13-14/comparisons.csv` from `predictions.csv` (no retraining).

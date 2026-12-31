@@ -1,0 +1,352 @@
+model_id,model_group,ablation_axis,variant,cv_scheme,cv_fold,metric,value,delta_vs_full,delta_ci_lower,delta_ci_upper,random_state,notes,regressors_used
+prophet_pm25,G13,reference,full,temporal,0,rmse,7.186977736344133,0.0,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,reference,full,temporal,0,mae,3.7452635325941137,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,reference,full,temporal,0,r2,0.19032731170051298,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,reference,full,temporal,1,rmse,12.156220462278084,0.0,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,1,mae,3.9782833803266886,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,1,r2,-0.06869846457152451,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,reference,full,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,reference,full,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,reference,full,temporal,3,rmse,5.795339739179572,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,3,mae,3.7092572775405706,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,3,r2,0.29520753670972955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,4,rmse,9.479761245521528,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,reference,full,temporal,4,mae,4.609505830055118,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,reference,full,temporal,4,r2,0.092623867596492,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_AOD,temporal,0,rmse,7.186977736344133,0.0,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,feature_group,remove_AOD,temporal,0,mae,3.7452635325941137,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,feature_group,remove_AOD,temporal,0,r2,0.19032731170051298,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,feature_group,remove_AOD,temporal,1,rmse,12.156220462278084,0.0,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,temporal,1,mae,3.9782833803266886,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,temporal,1,r2,-0.06869846457152451,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,feature_group,remove_AOD,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,feature_group,remove_AOD,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,feature_group,remove_AOD,temporal,3,rmse,5.795339739179572,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,temporal,3,mae,3.7092572775405706,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,temporal,3,r2,0.29520753670972955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,temporal,4,rmse,9.479761245521528,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_AOD,temporal,4,mae,4.609505830055118,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_AOD,temporal,4,r2,0.092623867596492,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,0,rmse,6.9874535730981115,-0.1995241632460214,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,0,mae,3.4223466013201533,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,0,r2,0.23465938399397013,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,1,rmse,12.215679205892732,0.05945874361464831,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,1,mae,4.0648009963478975,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,1,r2,-0.0791785098671196,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,3,rmse,5.739230508054094,-0.056109231125478054,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,3,mae,3.691859969163119,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,3,r2,0.30878876926719134,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,4,rmse,9.219854507667902,-0.25990673785362617,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,4,mae,3.873002423713731,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,4,r2,0.1416968862087492,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_meteo,temporal,0,rmse,6.84746801474974,-0.33950972159439274,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_meteo,temporal,0,mae,3.2244907974099535,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_meteo,temporal,0,r2,0.26501764055228283,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_meteo,temporal,1,rmse,12.134678777561978,-0.02154168471610518,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,1,mae,3.903530202722427,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,1,r2,-0.06491420160450301,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,feature_group,remove_meteo,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,feature_group,remove_meteo,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,feature_group,remove_meteo,temporal,3,rmse,6.315337771729358,0.5199980325497862,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,3,mae,4.018172972947375,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,3,r2,0.16305558234564255,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,4,rmse,9.479761245521528,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,4,mae,4.609505830055118,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,temporal,4,r2,0.092623867596492,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_calendar,temporal,0,rmse,9.486179753863867,2.2992020175197343,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,feature_group,remove_calendar,temporal,0,mae,6.059246876476888,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,feature_group,remove_calendar,temporal,0,r2,-0.41058606983086854,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,feature_group,remove_calendar,temporal,1,rmse,12.297508105820556,0.1412876435424728,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,temporal,1,mae,3.940756435360923,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,temporal,1,r2,-0.09368507347030408,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,temporal,2,rmse,14.47100298426819,-0.013525498501765654,,,42,,
+prophet_pm25,G13,feature_group,remove_calendar,temporal,2,mae,5.58156622596559,,,,42,,
+prophet_pm25,G13,feature_group,remove_calendar,temporal,2,r2,-0.01096249497024071,,,,42,,
+prophet_pm25,G13,feature_group,remove_calendar,temporal,3,rmse,5.701934351653386,-0.09340538752618599,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,temporal,3,mae,3.699444935457089,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,temporal,3,r2,0.31774319566365516,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,temporal,4,rmse,9.828515328696584,0.34875408317505574,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_calendar,temporal,4,mae,5.299036133603913,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_calendar,temporal,4,r2,0.024632251424313467,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,0,rmse,10.719846632577326,3.532868896233193,,,42,,temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1;NO2_lag1_missing;CO_lag1_missing
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,0,mae,7.136821364334617,,,,42,,temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1;NO2_lag1_missing;CO_lag1_missing
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,0,r2,-0.8013331232930334,,,,42,,temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1;NO2_lag1_missing;CO_lag1_missing
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,1,rmse,11.837179111585693,-0.31904135069239103,,,42,,temperature_celsius_lag1;NO2_lag1;pressure_mb_lag1;CO_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,1,mae,4.825875874627982,,,,42,,temperature_celsius_lag1;NO2_lag1;pressure_mb_lag1;CO_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,1,r2,-0.013338371472261024,,,,42,,temperature_celsius_lag1;NO2_lag1;pressure_mb_lag1;CO_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,3,rmse,7.5567918227572175,1.7614520835776455,,,42,,NO2_lag1;temperature_celsius_lag1;pressure_mb_lag1;wind_u_lag1;O3_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,3,mae,5.015813160903765,,,,42,,NO2_lag1;temperature_celsius_lag1;pressure_mb_lag1;wind_u_lag1;O3_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,3,r2,-0.19833533828891015,,,,42,,NO2_lag1;temperature_celsius_lag1;pressure_mb_lag1;wind_u_lag1;O3_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,4,rmse,9.844097333037537,0.36433608751600843,,,42,,NO2_lag1;pressure_mb_lag1;temperature_celsius_lag1;O3_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,4,mae,4.756263939583322,,,,42,,NO2_lag1;pressure_mb_lag1;temperature_celsius_lag1;O3_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,4,r2,0.02153712840954769,,,,42,,NO2_lag1;pressure_mb_lag1;temperature_celsius_lag1;O3_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,0,rmse,10.72337671648243,3.536398980138298,,,42,,temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1;NO2_lag2;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,0,mae,7.140491382855095,,,,42,,temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1;NO2_lag2;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,0,r2,-0.80251968953441,,,,42,,temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1;NO2_lag2;AOD_roll7_mean
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,1,rmse,11.865361897964368,-0.2908585643137158,,,42,,temperature_celsius_lag1;NO2_lag1;NO2_lag2;NO2_lag3;pressure_mb_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,1,mae,4.8434288820591025,,,,42,,temperature_celsius_lag1;NO2_lag1;NO2_lag2;NO2_lag3;pressure_mb_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,1,r2,-0.018169369780178357,,,,42,,temperature_celsius_lag1;NO2_lag1;NO2_lag2;NO2_lag3;pressure_mb_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,3,rmse,7.048014937609838,1.252675198430266,,,42,,NO2_lag1;temperature_celsius_lag1;NO2_lag2;pressure_mb_lag1;NO2_lag3
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,3,mae,4.729078434582111,,,,42,,NO2_lag1;temperature_celsius_lag1;NO2_lag2;pressure_mb_lag1;NO2_lag3
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,3,r2,-0.04240643034591329,,,,42,,NO2_lag1;temperature_celsius_lag1;NO2_lag2;pressure_mb_lag1;NO2_lag3
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,4,rmse,10.006625109776207,0.526863864254679,,,42,,NO2_lag1;NO2_lag2;NO2_lag3;pressure_mb_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,4,mae,5.212987007322719,,,,42,,NO2_lag1;NO2_lag2;NO2_lag3;pressure_mb_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,4,r2,-0.011038774659101191,,,,42,,NO2_lag1;NO2_lag2;NO2_lag3;pressure_mb_lag1;temperature_celsius_lag1
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,0,rmse,7.186977736344133,0.0,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,0,mae,3.7452635325941137,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,0,r2,0.19032731170051298,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,1,rmse,12.156220462278084,0.0,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,1,mae,3.9782833803266886,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,1,r2,-0.06869846457152451,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,2,rmse,14.484528482769957,0.0,,,42,,
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,3,rmse,5.795339739179572,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,3,mae,3.7092572775405706,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,3,r2,0.29520753670972955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,4,rmse,9.479761245521528,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,4,mae,4.609505830055118,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,4,r2,0.092623867596492,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,preprocessing,log1p_target,temporal,0,rmse,6.892640857077763,-0.2943368792663703,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,log1p_target,temporal,0,mae,3.1767231130976654,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,log1p_target,temporal,0,r2,0.2552882758600161,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,log1p_target,temporal,1,rmse,11.538394143807462,-0.6178263184706214,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,log1p_target,temporal,1,mae,3.941582802704418,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,log1p_target,temporal,1,r2,0.03717182571456612,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,preprocessing,log1p_target,temporal,2,rmse,14.559708353527192,0.07517987075723553,,,42,log1p on the target and on the PM2.5 history,
+prophet_pm25,G13,preprocessing,log1p_target,temporal,2,mae,5.506108293845428,,,,42,log1p on the target and on the PM2.5 history,
+prophet_pm25,G13,preprocessing,log1p_target,temporal,2,r2,-0.02339461984233626,,,,42,log1p on the target and on the PM2.5 history,
+prophet_pm25,G13,preprocessing,log1p_target,temporal,3,rmse,5.842053998986043,0.04671425980647115,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,G13,preprocessing,log1p_target,temporal,3,mae,3.663577677522455,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,G13,preprocessing,log1p_target,temporal,3,r2,0.2837995593584858,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,G13,preprocessing,log1p_target,temporal,4,rmse,9.176036294673366,-0.30372495084816187,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,G13,preprocessing,log1p_target,temporal,4,mae,3.479134194383159,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,G13,preprocessing,log1p_target,temporal,4,r2,0.149835829781095,,,,42,log1p on the target and on the PM2.5 history,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;pressure_mb_lag1
+prophet_pm25,G13,reference,full,spatial,0,rmse,10.715631863257121,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,0,mae,4.26327847966279,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,0,r2,0.12916670834347443,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,1,rmse,11.140417295690416,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,1,mae,3.6985215464952095,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,1,r2,0.06727053897828161,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,2,rmse,10.895775665073067,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,reference,full,spatial,2,mae,3.968348105027778,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,reference,full,spatial,2,r2,0.1427961208849059,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,reference,full,spatial,3,rmse,7.0485300429302455,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,3,mae,3.9750087060190955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,3,r2,0.23035002429653995,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,4,rmse,6.873873386114537,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,4,mae,3.668271900635977,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,spatial,4,r2,0.2778053021876965,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,0,rmse,10.715631863257121,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,0,mae,4.26327847966279,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,0,r2,0.12916670834347443,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,1,rmse,11.140417295690416,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,1,mae,3.6985215464952095,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,1,r2,0.06727053897828161,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,2,rmse,10.895775665073067,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_AOD,spatial,2,mae,3.968348105027778,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_AOD,spatial,2,r2,0.1427961208849059,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_AOD,spatial,3,rmse,7.0485300429302455,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,3,mae,3.9750087060190955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,3,r2,0.23035002429653995,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,4,rmse,6.873873386114537,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,4,mae,3.668271900635977,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_AOD,spatial,4,r2,0.2778053021876965,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,0,rmse,10.710834860272223,-0.004797002984897603,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;wind_u_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,0,mae,4.2338992020247215,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;wind_u_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,0,r2,0.1299462153140598,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;wind_u_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,1,rmse,11.169487675358218,0.029070379667802015,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,1,mae,3.7506906751593068,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,1,r2,0.06239636304445717,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,2,rmse,10.887272777395008,-0.008502887678059068,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,2,mae,3.916818627635334,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,2,r2,0.1441334950251313,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,3,rmse,7.084019978508392,0.035489935578146614,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,3,mae,4.016661261430602,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,3,r2,0.22258000867475636,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,4,rmse,6.894218041112491,0.02034465499795335,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,4,mae,3.736026642605909,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,4,r2,0.27352400564925117,,,,42,,pm25_lag1;pm25_roll7_mean;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_meteo,spatial,0,rmse,10.715733281172712,0.00010141791559092894,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,0,mae,4.252069742731768,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,0,r2,0.12915022429170098,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,1,rmse,11.137198671877151,-0.003218623813264543,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,1,mae,3.693493009973129,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,1,r2,0.06780941853720934,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,2,rmse,10.895775665073067,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_meteo,spatial,2,mae,3.968348105027778,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_meteo,spatial,2,r2,0.1427961208849059,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_meteo,spatial,3,rmse,7.0482475900354125,-0.0002824528948330851,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,3,mae,3.9555890322781937,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,3,r2,0.23041170680527112,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,feature_group,remove_meteo,spatial,4,rmse,6.873873386114537,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_meteo,spatial,4,mae,3.668271900635977,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_meteo,spatial,4,r2,0.2778053021876965,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,0,rmse,10.739176284089304,0.023544420832182666,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,0,mae,4.298994909690066,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,0,r2,0.12533570879517986,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,1,rmse,11.173244569937374,0.03282727424695864,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,1,mae,3.7290493449713122,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,1,r2,0.061765524724542664,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,2,rmse,10.911124050860318,0.015348385787250507,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_calendar,spatial,2,mae,3.980163463407443,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_calendar,spatial,2,r2,0.14037941135260235,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,feature_group,remove_calendar,spatial,3,rmse,7.070813169217456,0.02228312628721074,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,3,mae,3.991303063633923,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,3,r2,0.22547601036269016,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,4,rmse,6.896792151210597,0.022918765096060056,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,4,mae,3.6827790415745776,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_calendar,spatial,4,r2,0.2729814123368569,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,0,rmse,11.374127992491935,0.6584961292348144,,,42,,NO2_lag1;pressure_mb_lag1;O3_lag1;wind_u_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,0,mae,5.011311985954274,,,,42,,NO2_lag1;pressure_mb_lag1;O3_lag1;wind_u_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,0,r2,0.01884939546664466,,,,42,,NO2_lag1;pressure_mb_lag1;O3_lag1;wind_u_lag1;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,1,rmse,11.442941552898366,0.30252425720795095,,,42,,NO2_lag1;pressure_mb_lag1;O3_lag1;temperature_celsius_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,1,mae,4.500192417639156,,,,42,,NO2_lag1;pressure_mb_lag1;O3_lag1;temperature_celsius_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,1,r2,0.015925142045218,,,,42,,NO2_lag1;pressure_mb_lag1;O3_lag1;temperature_celsius_lag1;wind_speed_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,2,rmse,11.724306539989295,0.8285308749162272,,,42,,NO2_lag1;O3_lag1;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,2,mae,5.165227263356282,,,,42,,NO2_lag1;O3_lag1;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,2,r2,0.0074734073951014945,,,,42,,NO2_lag1;O3_lag1;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,3,rmse,7.87723593728154,0.8287058943512946,,,42,,NO2_lag1;pressure_mb_lag1;temperature_celsius_lag1;O3_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,3,mae,4.9844179550438685,,,,42,,NO2_lag1;pressure_mb_lag1;temperature_celsius_lag1;O3_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,3,r2,0.03873339089052397,,,,42,,NO2_lag1;pressure_mb_lag1;temperature_celsius_lag1;O3_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,4,rmse,7.854259126917098,0.9803857408025607,,,42,,NO2_lag1;O3_lag1;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,4,mae,4.679680710432497,,,,42,,NO2_lag1;O3_lag1;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,4,r2,0.057108567341641714,,,,42,,NO2_lag1;O3_lag1;pressure_mb_lag1;temperature_celsius_lag1;wind_u_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,0,rmse,11.386692479889003,0.6710606166318822,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;O3_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,0,mae,5.040481867278097,,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;O3_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,0,r2,0.016680532356261768,,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;O3_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,1,rmse,11.443262929062632,0.3028456333722165,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;O3_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,1,mae,4.464571689215147,,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;O3_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,1,r2,0.015869865586309317,,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;O3_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,2,rmse,11.714793610915612,0.8190179458425444,,,42,,NO2_lag1;NO2_lag2;O3_lag1;NO2_lag3;pressure_mb_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,2,mae,5.174508005328906,,,,42,,NO2_lag1;NO2_lag2;O3_lag1;NO2_lag3;pressure_mb_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,2,r2,0.009083396790085851,,,,42,,NO2_lag1;NO2_lag2;O3_lag1;NO2_lag3;pressure_mb_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,3,rmse,7.909757536402172,0.8612274934719268,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,3,mae,5.028631236778121,,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,3,r2,0.030779722663055953,,,,42,,NO2_lag1;pressure_mb_lag1;NO2_lag2;NO2_lag3;temperature_celsius_lag1
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,4,rmse,7.822239359011578,0.948365972897041,,,42,,NO2_lag1;O3_lag1;NO2_lag2;pressure_mb_lag1;NO2_lag3
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,4,mae,4.62842503349063,,,,42,,NO2_lag1;O3_lag1;NO2_lag2;pressure_mb_lag1;NO2_lag3
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,4,r2,0.06478074204095952,,,,42,,NO2_lag1;O3_lag1;NO2_lag2;pressure_mb_lag1;NO2_lag3
+prophet_pm25,G13,reference,full,random_diagnostic,0,rmse,11.743920641571114,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,0,mae,4.018549914085353,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,0,r2,0.12543408323879135,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,1,rmse,5.946888662998259,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,1,mae,3.701173015907458,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,1,r2,0.3219978863219518,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,2,rmse,8.63534576433866,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,2,mae,3.8008969228975613,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,2,r2,0.15905666752614023,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,3,rmse,11.15852850377492,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,3,mae,3.945120054485395,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,3,r2,0.07481529395896003,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,4,rmse,8.95931032127935,0.0,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,4,mae,3.8994638038814737,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,random_diagnostic,4,r2,0.22397554457814572,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,reference,full,temporal,-1,rmse,9.820565533218657,0.0,0.0,0.0,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,temporal,-1,mae,4.35595804064679,,,,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,temporal,-1,r2,0.09932141131460419,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_AOD,temporal,-1,rmse,9.820565533218657,0.0,0.0,0.0,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_AOD,temporal,-1,mae,4.35595804064679,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_AOD,temporal,-1,r2,0.09932141131460419,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,-1,rmse,9.729349255496558,-0.09121627772209547,-0.19585349451634476,0.012561651220763715,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,-1,mae,4.157898034652472,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,temporal,-1,r2,0.1186226669481204,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_meteo,temporal,-1,rmse,9.852354858466512,0.031789325247857644,-0.20370583295663564,0.30769048258665066,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_meteo,temporal,-1,mae,4.298635997170466,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_meteo,temporal,-1,r2,0.08858593880554506,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_calendar,temporal,-1,rmse,10.357028104860516,0.5364625716418623,-0.004973493385937644,1.4360362679288297,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_calendar,temporal,-1,mae,4.916010121372881,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_calendar,temporal,-1,r2,-0.03457163823668894,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,-1,rmse,10.888488676545546,1.0679231433268912,-0.05474932277375473,2.470018808639864,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,-1,mae,5.49445090443343,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_lags_rolling,temporal,-1,r2,-0.20086457990136922,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,-1,rmse,10.825581428920561,1.0050158957019053,-0.010970652874550523,2.33258493378485,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,-1,mae,5.532693177907297,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_pm25_history,temporal,-1,r2,-0.1773974918363584,,,,42,mean of 5 folds,
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,-1,rmse,9.820565533218657,0.0,0.0,0.0,42,mean of 5 folds,
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,-1,mae,4.35595804064679,,,,42,mean of 5 folds,
+prophet_pm25,G13,preprocessing,without_missing_indicator,temporal,-1,r2,0.09932141131460419,,,,42,mean of 5 folds,
+prophet_pm25,G13,preprocessing,log1p_target,temporal,-1,rmse,9.601766729614365,-0.21879880360428938,-0.4274878835807874,-0.006294215753996824,42,log1p on the target and on the PM2.5 history,
+prophet_pm25,G13,preprocessing,log1p_target,temporal,-1,mae,3.953425216310625,,,,42,log1p on the target and on the PM2.5 history,
+prophet_pm25,G13,preprocessing,log1p_target,temporal,-1,r2,0.14054017417436535,,,,42,log1p on the target and on the PM2.5 history,
+prophet_pm25,G13,reference,full,spatial,-1,rmse,9.334845650613078,0.0,0.0,0.0,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,spatial,-1,mae,3.91468574756817,,,,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,spatial,-1,r2,0.1694777389381797,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_AOD,spatial,-1,rmse,9.334845650613078,0.0,0.0,0.0,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_AOD,spatial,-1,mae,3.91468574756817,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_AOD,spatial,-1,r2,0.1694777389381797,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,-1,rmse,9.349166666529268,0.014321015916189062,-0.0012510252655919985,0.029893057097970122,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,-1,mae,3.930819281771175,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_NO2_CO_O3,spatial,-1,r2,0.16651601754153117,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_meteo,spatial,-1,rmse,9.334165718854575,-0.0006799317585013398,-0.001967381283807157,4.056716623637158e-05,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_meteo,spatial,-1,mae,3.9075543581293695,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_meteo,spatial,-1,r2,0.16959455454135677,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_calendar,spatial,-1,rmse,9.35823004506301,0.02338439444993252,0.01850166865799885,0.028861873972053864,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_calendar,spatial,-1,mae,3.9364579646554647,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_calendar,spatial,-1,r2,0.1651876135143744,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,-1,rmse,10.054574229915648,0.7197285793025696,0.5092909283322455,0.8893428290447876,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,-1,mae,4.868166066485215,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_lags_rolling,spatial,-1,r2,0.027617980627825965,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,-1,rmse,10.0553491830562,0.7205035324431222,0.5055926979291145,0.887640975716096,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,-1,mae,4.867323566418181,,,,42,mean of 5 folds,
+prophet_pm25,G13,feature_group,remove_pm25_history,spatial,-1,r2,0.02743885188733448,,,,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,random_diagnostic,-1,rmse,9.28879877879246,0.0,0.0,0.0,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,random_diagnostic,-1,mae,3.8730407422514483,,,,42,mean of 5 folds,
+prophet_pm25,G13,reference,full,random_diagnostic,-1,r2,0.18105589512479783,,,,42,mean of 5 folds,
+prophet_pm25,G13,validation_scheme,temporal,temporal,0,rmse,7.186977736344133,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,validation_scheme,temporal,temporal,0,mae,3.7452635325941137,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,validation_scheme,temporal,temporal,0,r2,0.19032731170051298,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;pressure_mb_lag1;NO2_lag1
+prophet_pm25,G13,validation_scheme,temporal,temporal,1,rmse,12.156220462278084,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,temporal,temporal,1,mae,3.9782833803266886,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,temporal,temporal,1,r2,-0.06869846457152451,,,,42,,pm25_lag1;pm25_roll7_mean;temperature_celsius_lag1;NO2_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,temporal,temporal,2,rmse,14.484528482769957,,,,42,,
+prophet_pm25,G13,validation_scheme,temporal,temporal,2,mae,5.737480182717459,,,,42,,
+prophet_pm25,G13,validation_scheme,temporal,temporal,2,r2,-0.012853194862189055,,,,42,,
+prophet_pm25,G13,validation_scheme,temporal,temporal,3,rmse,5.795339739179572,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,temporal,temporal,3,mae,3.7092572775405706,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,temporal,temporal,3,r2,0.29520753670972955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;temperature_celsius_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,temporal,temporal,4,rmse,9.479761245521528,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,validation_scheme,temporal,temporal,4,mae,4.609505830055118,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,validation_scheme,temporal,temporal,4,r2,0.092623867596492,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;NO2_lag3
+prophet_pm25,G13,validation_scheme,spatial,spatial,0,rmse,10.715631863257121,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,0,mae,4.26327847966279,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,0,r2,0.12916670834347443,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,1,rmse,11.140417295690416,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,1,mae,3.6985215464952095,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,1,r2,0.06727053897828161,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,2,rmse,10.895775665073067,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,validation_scheme,spatial,spatial,2,mae,3.968348105027778,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,validation_scheme,spatial,spatial,2,r2,0.1427961208849059,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;NO2_lag2;O3_lag1
+prophet_pm25,G13,validation_scheme,spatial,spatial,3,rmse,7.0485300429302455,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,3,mae,3.9750087060190955,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,3,r2,0.23035002429653995,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,4,rmse,6.873873386114537,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,4,mae,3.668271900635977,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,spatial,spatial,4,r2,0.2778053021876965,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;O3_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,0,rmse,11.743920641571114,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,0,mae,4.018549914085353,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,0,r2,0.12543408323879135,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,1,rmse,5.946888662998259,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,1,mae,3.701173015907458,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,1,r2,0.3219978863219518,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,2,rmse,8.63534576433866,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,2,mae,3.8008969228975613,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,2,r2,0.15905666752614023,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,3,rmse,11.15852850377492,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,3,mae,3.945120054485395,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,3,r2,0.07481529395896003,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,4,rmse,8.95931032127935,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,4,mae,3.8994638038814737,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
+prophet_pm25,G13,validation_scheme,random_diagnostic,random_diagnostic,4,r2,0.22397554457814572,,,,42,,pm25_lag1;pm25_roll7_mean;NO2_lag1;pressure_mb_lag1;NO2_lag2
